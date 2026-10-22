@@ -44,6 +44,7 @@
       <li><a href="#quickstart" class="active">Quick Start</a></li>
       <li><a href="#prerequisites">Prerequisites</a></li>
       <li><a href="#manual-setup">Manual Setup</a></li>
+      <li><a href="#initial-setup">Initial Setup</a></li>
       <li><a href="#docker">Docker Deployment</a></li>
       <li><a href="#kubernetes">Kubernetes</a></li>
     </ul>
@@ -51,19 +52,25 @@
     <h4>Configuration</h4>
     <ul>
       <li><a href="#configuration">Overview</a></li>
-      <li><a href="#core-config">Core Settings</a></li>
-      <li><a href="#auth-config">Authentication</a></li>
+      <li><a href="#core-config">Core Server</a></li>
+      <li><a href="#database-config">Database</a></li>
+      <li><a href="#auth-config">Authentication &amp; Secrets</a></li>
+      <li><a href="#sso-config">Entra ID SSO &amp; LDAP</a></li>
+      <li><a href="#whitelist-config">Command Whitelist</a></li>
+      <li><a href="#runtime-config">Streaming, Cache &amp; Queue</a></li>
+      <li><a href="#safety-config">Provisioning Safety</a></li>
     </ul>
 
     <h4>Integrations</h4>
     <ul>
       <li><a href="#integrations">Overview</a></li>
       <li><a href="#bolt">Bolt</a></li>
+      <li><a href="#ansible">Ansible</a></li>
+      <li><a href="#ssh">SSH</a></li>
       <li><a href="#puppetdb">PuppetDB</a></li>
       <li><a href="#puppetserver">Puppetserver</a></li>
       <li><a href="#hiera">Hiera</a></li>
-      <li><a href="#ansible">Ansible</a></li>
-      <li><a href="#ssh">SSH</a></li>
+      <li><a href="#checkmk">Checkmk</a></li>
       <li><a href="#proxmox">Proxmox</a></li>
       <li><a href="#aws">AWS EC2</a></li>
       <li><a href="#azure">Azure</a></li>
@@ -71,14 +78,16 @@
 
     <h4>Using Pabawi</h4>
     <ul>
+      <li><a href="#navigation">Navigation</a></li>
       <li><a href="#inventory">Inventory</a></li>
+      <li><a href="#node-detail">Node Detail &amp; Facts</a></li>
       <li><a href="#execution">Command Execution</a></li>
-      <li><a href="#lifecycle">VM Lifecycle</a></li>
+      <li><a href="#tasks">Bolt Tasks &amp; Puppet Runs</a></li>
+      <li><a href="#lifecycle">Provisioning &amp; Lifecycle</a></li>
       <li><a href="#history">Execution History</a></li>
-      <li><a href="#node-journal">Node Journal</a></li>
+      <li><a href="#node-journal">Journal</a></li>
       <li><a href="#rbac">RBAC &amp; Permissions</a></li>
-      <li><a href="#status-dashboard">Status Dashboard</a></li>
-      <li><a href="#setup-wizards">Setup Wizards</a></li>
+      <li><a href="#status-dashboard">Integration Status</a></li>
       <li><a href="#expert-mode">Expert Mode</a></li>
     </ul>
 
@@ -86,8 +95,10 @@
     <ul>
       <li><a href="#api">API Reference</a></li>
       <li><a href="#mcp">MCP Server</a></li>
-      <li><a href="#env-vars">Environment Variables</a></li>
+      <li><a href="#env-vars">Example .env Files</a></li>
       <li><a href="#troubleshooting">Troubleshooting</a></li>
+      <li><a href="#crash-dumps">Crash Dumps</a></li>
+      <li><a href="#account-recovery">Account Recovery</a></li>
     </ul>
   </aside>
 
@@ -113,18 +124,14 @@
 <span class="c-prompt">$ </span><span class="c-cmd">./scripts/setup.sh</span></pre>
       </div>
 
-      <p>The setup wizard will:</p>
-      <ol style="padding-left:1.5rem;color:var(--text-muted);font-size:.95rem;line-height:2;margin-bottom:1rem">
-        <li>Check for Node.js 20+, npm 9+, and optionally Bolt, Ansible, Puppet CLIs</li>
-        <li>Generate <code class="inline">backend/.env</code> with smart defaults based on detected tools and SSL certs</li>
-        <li>Run <code class="inline">npm run install:all</code></li>
-        <li>Ask whether to start in dev mode, full-stack mode, or exit</li>
-      </ol>
+      <p>The setup script checks prerequisites, generates <code class="inline">backend/.env</code>, installs dependencies and starts the app. Once running, open <code class="inline">http://localhost:3000</code> in your browser.</p>
 
-      <p>Once running, open <code class="inline">http://localhost:3000</code> in your browser.</p>
+      <div class="docs-callout warn">
+        <p><strong>Before exposing a fresh install:</strong> the first administrator is claimed with a bootstrap token (<code class="inline">PABAWI_BOOTSTRAP_TOKEN</code>). See <a href="#initial-setup">Initial Setup</a>.</p>
+      </div>
 
       <div class="docs-callout tip">
-        <p><strong>Tip:</strong> You don't need Puppet, Bolt, or Ansible to get started. Enable SSH integration only and Pabawi works as a standalone web UI for your servers.</p>
+        <p><strong>Tip:</strong> All integrations are optional. You don't need Puppet, Bolt, or Ansible to get started: enable only SSH and Pabawi works as a standalone web UI for your servers.</p>
       </div>
     </div>
 
@@ -133,15 +140,15 @@
       <h2>Prerequisites</h2>
       <p>Hard requirements (always needed):</p>
       <ul>
-        <li><strong>Node.js 20+</strong> and <strong>npm 9+</strong> — or use the Docker image which bundles everything</li>
+        <li><strong>Node.js 24 LTS</strong> and <strong>npm 11</strong>, or a container engine (Docker) if you use the container image</li>
       </ul>
-      <p>Soft requirements (only needed for specific integrations):</p>
+      <p>Soft requirements (only needed for the integrations you enable):</p>
       <ul>
-        <li><strong>Bolt CLI</strong> — for Bolt integration (task/command execution via Bolt)</li>
-        <li><strong>Ansible CLI</strong> — for Ansible integration</li>
-        <li><strong>Puppet/OpenVox agent</strong> — provides SSL certs for PuppetDB and Puppetserver integrations</li>
-        <li><strong>Control repo</strong> — for Hiera integration (local path to your Puppet control repository)</li>
-        <li><strong>SSH access</strong> — configured SSH keys/config for SSH integration</li>
+        <li><strong>Bolt CLI</strong> for the Bolt integration (bundled in the <code class="inline">batteries</code> image)</li>
+        <li><strong>Ansible CLI</strong> (<code class="inline">ansible</code> and <code class="inline">ansible-playbook</code>) for the Ansible integration</li>
+        <li><strong>Puppet/OpenVox agent</strong> for Puppet runs and as a source of SSL certs for PuppetDB and Puppetserver</li>
+        <li><strong>Control repo</strong> for Hiera (local path to your Puppet control repository)</li>
+        <li><strong>SSH access</strong> with keys and a managed host fingerprint file for the SSH integration</li>
       </ul>
     </div>
 
@@ -156,85 +163,202 @@
         </div>
         <pre>
 <span class="c-prompt">$ </span><span class="c-cmd">git clone https://github.com/example42/pabawi && cd pabawi</span>
-<span class="c-prompt">$ </span><span class="c-cmd">npm run install:all</span>
+<span class="c-prompt">$ </span><span class="c-cmd">npm run install:all</span>               <span class="c-cmt"># installs deps, rebuilds native modules</span>
 <span class="c-prompt">$ </span><span class="c-cmd">cp backend/.env.example backend/.env</span>
 <span class="c-cmt"># Edit backend/.env with your settings</span>
-
-<span class="c-cmt"># Development mode (two terminals):</span>
-<span class="c-prompt">$ </span><span class="c-cmd">npm run dev:backend    </span><span class="c-cmt"># port 3000</span>
-<span class="c-prompt">$ </span><span class="c-cmd">npm run dev:frontend   </span><span class="c-cmt"># port 5173, proxies API to 3000</span>
-
-<span class="c-cmt"># Or build frontend and serve everything from backend:</span>
-<span class="c-prompt">$ </span><span class="c-cmd">npm run dev:fullstack   </span><span class="c-cmt"># port 3000</span></pre>
+<span class="c-prompt">$ </span><span class="c-cmd">npm run dev:fullstack</span>             <span class="c-cmt"># build + serve everything on port 3000</span></pre>
       </div>
+
+      <h3>Upgrading</h3>
+      <div class="docs-code">
+        <pre>
+<span class="c-prompt">$ </span><span class="c-cmd">git fetch --tags &amp;&amp; git checkout v&lt;VERSION&gt; &amp;&amp; npm run install:all &amp;&amp; npm run build</span></pre>
+      </div>
+      <p>For Docker use <code class="inline">docker pull</code>; for Kubernetes use <code class="inline">helm upgrade</code>. Migrations run automatically on startup: back up your database first and check the <a href="https://github.com/example42/pabawi/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a>.</p>
+    </div>
+
+    <!-- ===== INITIAL SETUP ===== -->
+    <div class="docs-section" id="initial-setup">
+      <h2>Initial Setup</h2>
+      <p>Authentication is mandatory and has no environment switch. Before starting a fresh install, set two secrets in the environment:</p>
+      <ul>
+        <li><code class="inline">JWT_SECRET</code>: at least 32 characters of random entropy, not a placeholder. The server refuses to start otherwise.</li>
+        <li><code class="inline">PABAWI_BOOTSTRAP_TOKEN</code>: an independently generated secret of 32 to 512 characters, used to claim the initial administrator account. When unset, enrollment is disabled.</li>
+      </ul>
+      <div class="docs-code">
+        <pre>
+<span class="c-prompt">$ </span><span class="c-cmd">openssl rand -base64 32</span>   <span class="c-cmt"># JWT_SECRET</span>
+<span class="c-prompt">$ </span><span class="c-cmd">openssl rand -hex 32</span>      <span class="c-cmt"># PABAWI_BOOTSTRAP_TOKEN</span></pre>
+      </div>
+      <p>Keep access to the instance private until the administrator is claimed, then remove <code class="inline">PABAWI_BOOTSTRAP_TOKEN</code> and restart.</p>
     </div>
 
     <!-- ===== DOCKER ===== -->
     <div class="docs-section" id="docker">
       <h2>Docker Deployment</h2>
-      <p>Pabawi ships as a single container image (<code class="inline">example42/pabawi</code>) supporting amd64 and arm64.</p>
+      <p>Two image profiles are published from the same source and version, for amd64 and arm64:</p>
+
+      <table class="docs-table">
+        <thead><tr><th>Tag</th><th>Contents</th><th>Use when</th></tr></thead>
+        <tbody>
+          <tr><td>example42/pabawi:latest</td><td>Pabawi application and Node dependencies</td><td>Integrations use HTTP APIs, cloud SDKs, or the embedded SSH client</td></tr>
+          <tr><td>example42/pabawi:batteries</td><td>Core plus Bolt, Ansible, Puppet/OpenVox, OpenSSH, Git, rsync and sshpass</td><td>Integrations need local infrastructure commands</td></tr>
+        </tbody>
+      </table>
 
       <div class="docs-code">
         <div class="code-header" style="display:flex;justify-content:space-between;padding:.5rem 1rem;background:rgba(31,41,55,.6);border-bottom:1px solid var(--border);">
           <span class="code-lang">bash</span><button class="copy-btn">Copy</button>
         </div>
         <pre>
-<span class="c-cmt"># Create a directory to hold all Pabawi data</span>
-<span class="c-prompt">$ </span><span class="c-cmd">mkdir pabawi && cd pabawi</span>
-
-<span class="c-cmt"># Create your .env (see environment variables section)</span>
-<span class="c-prompt">$ </span><span class="c-cmd">vi .env</span>
-
-<span class="c-cmt"># Run the container</span>
+<span class="c-cmt"># Batteries image, because this example mounts a Bolt project</span>
 <span class="c-prompt">$ </span><span class="c-cmd">docker run -d \</span>
   --name pabawi \
   --user "$(id -u):1001" \
   -p 127.0.0.1:3000:3000 \
-  -v "$(pwd):/pabawi" \
-  --env-file ".env" \
-  example42/pabawi:latest</pre>
+  -v "$(pwd)/bolt-project:/opt/pabawi/bolt-project:ro" \
+  -v "$(pwd)/data:/opt/pabawi/data" \
+  --env-file .env \
+  example42/pabawi:batteries</pre>
       </div>
 
-      <p>Mount points inside the container:</p>
+      <p>Set <code class="inline">HOST=0.0.0.0</code> and <code class="inline">PORT=3000</code> inside the container. The user passed with <code class="inline">--user</code> must be able to read all mounted files; the container runs as UID 1001.</p>
+
+      <h3>Volume mounts</h3>
+      <p>All paths in <code class="inline">.env</code> must be <strong>container paths</strong> (under <code class="inline">/opt/pabawi/</code>), not host paths.</p>
       <table class="docs-table">
-        <thead><tr><th>Path</th><th>Purpose</th></tr></thead>
+        <thead><tr><th>Data</th><th>Host → Container</th><th>Env setting</th></tr></thead>
         <tbody>
-          <tr><td>/pabawi/data</td><td>SQLite database storage</td></tr>
-          <tr><td>/pabawi/certs</td><td>SSL certs for PuppetDB/Puppetserver</td></tr>
-          <tr><td>/pabawi/control-repo</td><td>Puppet control repo for Hiera</td></tr>
-          <tr><td>/pabawi/bolt-project</td><td>Bolt project directory</td></tr>
+          <tr><td>SQLite DB</td><td>./data → /opt/pabawi/data</td><td>DATABASE_PATH=/opt/pabawi/data/pabawi.db</td></tr>
+          <tr><td>Bolt project</td><td>./bolt-project → /opt/pabawi/bolt-project</td><td>BOLT_PROJECT_PATH=/opt/pabawi/bolt-project</td></tr>
+          <tr><td>Control repo</td><td>./control-repo → /opt/pabawi/control-repo</td><td>HIERA_CONTROL_REPO_PATH=/opt/pabawi/control-repo</td></tr>
+          <tr><td>Ansible</td><td>./ansible → /opt/pabawi/ansible</td><td>ANSIBLE_PROJECT_PATH=/opt/pabawi/ansible</td></tr>
+          <tr><td>SSL certs</td><td>./certs → /opt/pabawi/certs</td><td>PUPPETDB_SSL_CA=/opt/pabawi/certs/ca.pem</td></tr>
+          <tr><td>SSH keys</td><td>~/.ssh → /opt/pabawi/ssh</td><td>SSH_DEFAULT_KEY=/opt/pabawi/ssh/id_rsa</td></tr>
         </tbody>
       </table>
 
-      <div class="docs-callout warn">
-        <p><strong>Note:</strong> All paths in <code class="inline">.env</code> are relative to the container's filesystem, not your host.</p>
-      </div>
-    </div>
-
-    <!-- ===== KUBERNETES ===== -->
-    <div class="docs-section" id="kubernetes">
-      <h2>Kubernetes Deployment</h2>
-      <p>Pabawi can be deployed to Kubernetes. Since it uses SQLite, <strong>only a single replica is supported</strong> — multiple replicas will cause database locking.</p>
-
-      <div class="docs-callout warn">
-        <p><strong>Important:</strong> Set <code class="inline">replicas: 1</code> in your Deployment spec. For HA, you would need an external database backend (not currently supported).</p>
+      <div class="docs-code">
+        <pre>
+<span class="c-prompt">$ </span><span class="c-cmd">chown -R 1001:1001 ./data</span>
+<span class="c-prompt">$ </span><span class="c-cmd">chmod 755 ./bolt-project ./control-repo</span>
+<span class="c-prompt">$ </span><span class="c-cmd">chmod 600 ./certs/*.pem ./certs/*.key</span></pre>
       </div>
 
-      <h3>Deployment Manifest</h3>
+      <h3>Docker Compose</h3>
       <div class="docs-code">
         <div class="code-header" style="display:flex;justify-content:space-between;padding:.5rem 1rem;background:rgba(31,41,55,.6);border-bottom:1px solid var(--border);">
           <span class="code-lang">yaml</span><button class="copy-btn">Copy</button>
         </div>
         <pre>
-<span class="c-key">apiVersion</span>: apps/v1
-<span class="c-key">kind</span>: Deployment
-<span class="c-key">metadata</span>:
-  <span class="c-key">name</span>: pabawi
+<span class="c-key">services</span>:
+  <span class="c-key">pabawi</span>:
+    <span class="c-key">image</span>: example42/pabawi:batteries
+    <span class="c-key">restart</span>: unless-stopped
+    <span class="c-key">ports</span>:
+      - <span class="c-val">"127.0.0.1:3000:3000"</span>
+    <span class="c-key">user</span>: <span class="c-val">"${UID:-1000}:1001"</span>
+    <span class="c-key">env_file</span>: .env
+    <span class="c-key">volumes</span>:
+      - ./bolt-project:/opt/pabawi/bolt-project:ro
+      - ./control-repo:/opt/pabawi/control-repo:ro
+      - ./ansible:/opt/pabawi/ansible:ro
+      - ./certs:/opt/pabawi/certs:ro
+      - ~/.ssh:/opt/pabawi/ssh:ro
+      - ./data:/opt/pabawi/data</pre>
+      </div>
+
+      <div class="docs-callout warn">
+        <p><strong>Port binding:</strong> the repository's <code class="inline">docker-compose.yml</code> publishes the application and PostgreSQL ports on all host interfaces by default. For a private first start, edit the mappings to <code class="inline">127.0.0.1:3000:3000</code> and <code class="inline">127.0.0.1:5432:5432</code>.</p>
+      </div>
+
+      <h3>PostgreSQL backend</h3>
+      <p>The repository's compose file includes a profile-gated <code class="inline">postgres</code> service, off by default:</p>
+      <div class="docs-code">
+        <pre>
+<span class="c-prompt">$ </span><span class="c-cmd">docker compose --profile postgres up</span>
+
+<span class="c-cmt"># .env</span>
+<span class="c-key">DB_TYPE</span>=<span class="c-val">postgres</span>
+<span class="c-key">DATABASE_URL</span>=<span class="c-val">postgres://pabawi:pabawi@postgres:5432/pabawi</span></pre>
+      </div>
+      <p>Service credentials default to <code class="inline">pabawi</code> and can be overridden with <code class="inline">POSTGRES_USER</code>, <code class="inline">POSTGRES_PASSWORD</code>, <code class="inline">POSTGRES_DB</code> and <code class="inline">POSTGRES_PORT</code>.</p>
+
+      <h3>Building the image</h3>
+      <div class="docs-code">
+        <pre>
+<span class="c-prompt">$ </span><span class="c-cmd">docker build --target core -t pabawi:core .</span>
+<span class="c-prompt">$ </span><span class="c-cmd">docker build --target batteries -t pabawi:batteries .</span>
+<span class="c-prompt">$ </span><span class="c-cmd">docker buildx build --platform linux/amd64,linux/arm64 --target core -t pabawi:core .</span></pre>
+      </div>
+
+      <h3>SSL certificates for Puppet</h3>
+      <div class="docs-code">
+        <pre>
+<span class="c-prompt">$ </span><span class="c-cmd">mkdir -p ./certs</span>
+<span class="c-prompt">$ </span><span class="c-cmd">scp puppet.example.com:/etc/puppetlabs/puppet/ssl/certs/ca.pem ./certs/</span>
+<span class="c-prompt">$ </span><span class="c-cmd">scp puppet.example.com:/etc/puppetlabs/puppet/ssl/certs/pabawi.pem ./certs/client.crt</span>
+<span class="c-prompt">$ </span><span class="c-cmd">scp puppet.example.com:/etc/puppetlabs/puppet/ssl/private_keys/pabawi.pem ./certs/client.key</span>
+<span class="c-prompt">$ </span><span class="c-cmd">chmod 644 ./certs/ca.pem ./certs/client.crt; chmod 600 ./certs/client.key</span></pre>
+      </div>
+
+      <h3>Docker troubleshooting</h3>
+      <table class="docs-table">
+        <thead><tr><th>Problem</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>Permission denied on volume</td><td>Check ownership (<code class="inline">chown -R 1001:1001 ./data</code>) and mode</td></tr>
+          <tr><td>"Bolt project not found"</td><td>Check <code class="inline">BOLT_PROJECT_PATH</code> is <code class="inline">/opt/pabawi/bolt-project</code> (container path)</td></tr>
+          <tr><td>SSL errors</td><td>Verify cert permissions (600) and that the CA matches the server cert</td></tr>
+          <tr><td>Container exits immediately</td><td>Check <code class="inline">docker logs pabawi</code> for config validation errors</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ===== KUBERNETES ===== -->
+    <div class="docs-section" id="kubernetes">
+      <h2>Kubernetes Deployment</h2>
+      <p>The repository includes a Helm chart at <code class="inline">charts/pabawi</code>. Pabawi's execution queue, SSE tickets, MCP transports and console sessions are process-local, so <strong>keep <code class="inline">replicas: 1</code></strong>, with SQLite or PostgreSQL. SQLite chart rollouts always use the <code class="inline">Recreate</code> strategy.</p>
+
+      <h3>Helm</h3>
+      <p>For a fresh installation, put an independently generated bootstrap token in a restricted values file (mode 0600):</p>
+      <div class="docs-code">
+        <div class="code-header" style="display:flex;justify-content:space-between;padding:.5rem 1rem;background:rgba(31,41,55,.6);border-bottom:1px solid var(--border);">
+          <span class="code-lang">bash</span><button class="copy-btn">Copy</button>
+        </div>
+        <pre>
+<span class="c-cmt"># bootstrap-values.yaml</span>
+<span class="c-key">secretEnv</span>:
+  <span class="c-key">PABAWI_BOOTSTRAP_TOKEN</span>: <span class="c-val">"&lt;independent-random-token&gt;"</span>
+
+<span class="c-cmt"># SQLite, single replica</span>
+<span class="c-prompt">$ </span><span class="c-cmd">helm dependency build ./charts/pabawi</span>
+<span class="c-prompt">$ </span><span class="c-cmd">helm install pabawi ./charts/pabawi -f bootstrap-values.yaml \</span>
+    --set secrets.jwtSecret="$(openssl rand -base64 48)"
+
+<span class="c-cmt"># PostgreSQL via an existing Secret containing DATABASE_URL</span>
+<span class="c-prompt">$ </span><span class="c-cmd">helm install pabawi ./charts/pabawi -f bootstrap-values.yaml \</span>
+    --set database.type=postgres \
+    --set database.postgres.existingSecret=pabawi-db \
+    --set replicaCount=1 \
+    --set secrets.jwtSecret="$(openssl rand -base64 48)"</pre>
+      </div>
+      <p>The chart can also install a bundled Bitnami PostgreSQL (<code class="inline">--set postgresql.enabled=true</code>), suitable for demos and isolated single-replica environments. For production use managed or operator-managed PostgreSQL.</p>
+
+      <h3>Raw manifests</h3>
+      <ul>
+        <li><strong>ConfigMap</strong> for non-sensitive settings (<code class="inline">PORT</code>, <code class="inline">HOST</code>, <code class="inline">DB_TYPE</code>, <code class="inline">BOLT_PROJECT_PATH</code>, whitelist mode, cache TTLs, <code class="inline">ALLOW_DESTRUCTIVE_PROVISIONING</code>)</li>
+        <li><strong>Secret</strong> <code class="inline">pabawi-secrets</code> for <code class="inline">JWT_SECRET</code>, <code class="inline">PABAWI_BOOTSTRAP_TOKEN</code>, <code class="inline">DATABASE_URL</code> (PostgreSQL) and credentials; separate Secrets for SSL certs and SSH keys, mounted read-only</li>
+        <li><strong>PersistentVolumeClaim</strong> (ReadWriteOnce) mounted at <code class="inline">/opt/pabawi/data</code>. Required for SQLite, not for the application database when <code class="inline">DB_TYPE=postgres</code></li>
+        <li><strong>Deployment</strong> with <code class="inline">replicas: 1</code>, <code class="inline">strategy: Recreate</code>, <code class="inline">runAsUser: 1001</code>, <code class="inline">fsGroup: 1001</code>, and liveness/readiness probes on <code class="inline">GET /api/health</code> port 3000</li>
+        <li><strong>Service</strong> exposing port 3000 (use LoadBalancer or Ingress for external access)</li>
+      </ul>
+
+      <div class="docs-code">
+        <pre>
 <span class="c-key">spec</span>:
   <span class="c-key">replicas</span>: <span class="c-val">1</span>
-  <span class="c-key">selector</span>:
-    <span class="c-key">matchLabels</span>:
-      <span class="c-key">app</span>: pabawi
+  <span class="c-key">strategy</span>:
+    <span class="c-key">type</span>: Recreate
   <span class="c-key">template</span>:
     <span class="c-key">spec</span>:
       <span class="c-key">securityContext</span>:
@@ -243,269 +367,523 @@
       <span class="c-key">containers</span>:
       - <span class="c-key">name</span>: pabawi
         <span class="c-key">image</span>: example42/pabawi:latest
-        <span class="c-key">ports</span>:
-        - <span class="c-key">containerPort</span>: <span class="c-val">3000</span>
         <span class="c-key">envFrom</span>:
-        - <span class="c-key">configMapRef</span>:
-            <span class="c-key">name</span>: pabawi-config
-        - <span class="c-key">secretRef</span>:
-            <span class="c-key">name</span>: pabawi-secrets
+        - <span class="c-key">configMapRef</span>: { <span class="c-key">name</span>: pabawi-config }
+        - <span class="c-key">secretRef</span>: { <span class="c-key">name</span>: pabawi-secrets }
         <span class="c-key">livenessProbe</span>:
-          <span class="c-key">httpGet</span>:
-            <span class="c-key">path</span>: /api/health
-            <span class="c-key">port</span>: <span class="c-val">3000</span>
-          <span class="c-key">initialDelaySeconds</span>: <span class="c-val">30</span>
-        <span class="c-key">resources</span>:
-          <span class="c-key">requests</span>:
-            <span class="c-key">memory</span>: <span class="c-val">"256Mi"</span>
-            <span class="c-key">cpu</span>: <span class="c-val">"100m"</span>
-          <span class="c-key">limits</span>:
-            <span class="c-key">memory</span>: <span class="c-val">"512Mi"</span>
-            <span class="c-key">cpu</span>: <span class="c-val">"500m"</span></pre>
+          <span class="c-key">httpGet</span>: { <span class="c-key">path</span>: /api/health, <span class="c-key">port</span>: <span class="c-val">3000</span> }
+          <span class="c-key">initialDelaySeconds</span>: <span class="c-val">30</span></pre>
       </div>
 
-      <p>Key considerations:</p>
-      <ul>
-        <li>Use a <code class="inline">PersistentVolumeClaim</code> (ReadWriteOnce) for the SQLite database at <code class="inline">/opt/pabawi/data</code></li>
-        <li>Store SSL certs and SSH keys as Kubernetes Secrets mounted read-only</li>
-        <li>Use a ConfigMap for non-sensitive env vars and a Secret for credentials</li>
-        <li>Health check endpoint: <code class="inline">GET /api/health</code> on port 3000</li>
-      </ul>
+      <div class="docs-callout warn">
+        <p><strong>Config changes need a restart.</strong> For manually applied manifests and external Secrets, updating a resource does not update environment variables in a running process. Run <code class="inline">kubectl rollout restart deployment/pabawi</code> after applying changes. Chart-managed configuration changes trigger a rollout automatically.</p>
+      </div>
 
-      <p>See the full Kubernetes manifests (ConfigMap, PVC, Service, Deployment) in the <a href="https://github.com/example42/pabawi/blob/main/docs/deployment/kubernetes.md" target="_blank" rel="noopener">upstream deployment guide</a>.</p>
+      <p>Full manifests: <a href="https://github.com/example42/pabawi/blob/main/docs/deployment/kubernetes.md" target="_blank" rel="noopener">upstream Kubernetes guide</a>.</p>
     </div>
 
     <!-- ===== CONFIGURATION ===== -->
     <div class="docs-section" id="configuration">
       <h2>Configuration</h2>
-      <p>All configuration lives in <code class="inline">backend/.env</code>. Use <code class="inline">backend/.env.example</code> as a reference. Never commit <code class="inline">.env</code> to version control.</p>
-      <p>The <code class="inline">ConfigService</code> wraps all environment variables with Zod validation — missing required vars cause a clear startup error rather than a silent runtime failure.</p>
+      <p>Configuration is read from the process environment at startup. Source development loads <code class="inline">backend/.env</code>; containers receive variables from their deployment. <code class="inline">ConfigService</code> validates with Zod, and SSH has its own parser. Invalid values make the server exit immediately with <code class="inline">Configuration validation failed: &lt;field&gt;: &lt;reason&gt;</code>.</p>
+      <p>Run <code class="inline">scripts/setup.sh</code> for interactive setup, or use <code class="inline">backend/.env.example</code> as a template. Never commit <code class="inline">.env</code> to version control. Credential values belong in restricted environment files or Secrets. Durations state their units: most settings are milliseconds, SSH and LDAP timeouts are seconds.</p>
+      <p>Enable integrations with <code class="inline">&lt;PREFIX&gt;_ENABLED=true</code>. Disabled integrations are skipped at startup: no connection attempts, no health check failures.</p>
     </div>
 
     <div class="docs-section" id="core-config">
-      <h2>Core Settings</h2>
+      <h2>Core Server</h2>
 
       <table class="docs-table">
         <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
-          <tr><td>PORT</td><td>3000</td><td>HTTP server port</td></tr>
-          <tr><td>HOST</td><td>0.0.0.0</td><td>Bind address</td></tr>
-          <tr><td>LOG_LEVEL</td><td>info</td><td>debug / info / warn / error</td></tr>
-          <tr><td>DATABASE_PATH</td><td>./data/pabawi.db</td><td>SQLite database file path</td></tr>
-          <tr><td>CONCURRENT_EXECUTION_LIMIT</td><td>5</td><td>Max parallel command executions</td></tr>
-          <tr><td>COMMAND_WHITELIST_ENABLED</td><td>true</td><td>Enable/disable command whitelist</td></tr>
-          <tr><td>COMMAND_WHITELIST</td><td>(see below)</td><td>Comma-separated list of allowed commands</td></tr>
-          <tr><td>CACHE_INVENTORY_TTL</td><td>30</td><td>Inventory cache TTL (seconds)</td></tr>
-          <tr><td>CACHE_FACTS_TTL</td><td>300</td><td>Facts cache TTL (seconds)</td></tr>
+          <tr><td>NODE_ENV</td><td>unset</td><td><code class="inline">test</code> disables dotenv loading; deployment tooling commonly sets <code class="inline">production</code></td></tr>
+          <tr><td>PORT</td><td>3000</td><td>HTTP port</td></tr>
+          <tr><td>HOST</td><td>localhost</td><td>Bind address (<code class="inline">0.0.0.0</code> for all interfaces)</td></tr>
+          <tr><td>LOG_LEVEL</td><td>info</td><td>error / warn / info / debug</td></tr>
+          <tr><td>PABAWI_CRASH_DUMP_DIR</td><td>&lt;cwd&gt;/crash-dumps</td><td>Where JSON crash dumps and Node diagnostic reports are written (created with mode 0700)</td></tr>
+          <tr><td>CORS_ALLOWED_ORIGINS</td><td>(none)</td><td>Comma-separated list of allowed origins</td></tr>
+          <tr><td>UI_SHOW_HOME_PAGE_RUN_CHART</td><td>true</td><td>Show the aggregated Puppet run history chart on the home page (requires PuppetDB)</td></tr>
         </tbody>
       </table>
     </div>
 
-    <div class="docs-section" id="auth-config">
-      <h2>Authentication</h2>
+    <div class="docs-section" id="database-config">
+      <h2>Database</h2>
+      <p>Pabawi runs on SQLite by default and supports PostgreSQL as an alternative backend. The same schema and code path serve both, and migrations run automatically on startup.</p>
 
       <table class="docs-table">
         <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
-          <tr><td>AUTH_ENABLED</td><td>true</td><td>Enable JWT authentication</td></tr>
-          <tr><td>JWT_SECRET</td><td>—</td><td><strong>Required.</strong> Secret key for JWT signing (min 32 chars)</td></tr>
-          <tr><td>JWT_EXPIRY</td><td>24h</td><td>Token expiry duration</td></tr>
-          <tr><td>DEFAULT_ADMIN_USERNAME</td><td>admin</td><td>Initial admin account username</td></tr>
-          <tr><td>DEFAULT_ADMIN_PASSWORD</td><td>—</td><td>Initial admin password (change on first login)</td></tr>
+          <tr><td>DB_TYPE</td><td>sqlite</td><td><code class="inline">sqlite</code> or <code class="inline">postgres</code></td></tr>
+          <tr><td>DATABASE_PATH</td><td>./data/pabawi.db</td><td>SQLite file path (directory must exist and be writable)</td></tr>
+          <tr><td>DATABASE_URL</td><td>(none)</td><td><strong>Required</strong> when <code class="inline">DB_TYPE=postgres</code>, e.g. <code class="inline">postgres://user:pass@host:5432/pabawi</code> (secret)</td></tr>
+        </tbody>
+      </table>
+
+      <p><code class="inline">DB_TYPE=postgres</code> without a <code class="inline">DATABASE_URL</code> fails fast at startup.</p>
+    </div>
+
+    <div class="docs-section" id="auth-config">
+      <h2>Authentication &amp; Secrets</h2>
+
+      <table class="docs-table">
+        <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>PABAWI_BOOTSTRAP_TOKEN</td><td>(empty)</td><td>Initial enrollment secret, 32 to 512 characters. Empty disables enrollment. Remove after setup. (secret)</td></tr>
+          <tr><td>JWT_SECRET</td><td>required</td><td>JWT signing secret: at least 32 chars of random entropy, not a placeholder. Generate with <code class="inline">openssl rand -base64 32</code>. Tokens use <code class="inline">iss=pabawi</code> / <code class="inline">aud=pabawi</code>. (secret)</td></tr>
+          <tr><td>PABAWI_LIFECYCLE_TOKEN</td><td>(empty)</td><td>Optional machine credential for the generic lifecycle endpoints. (secret)</td></tr>
         </tbody>
       </table>
 
       <div class="docs-callout warn">
-        <p><strong>Security:</strong> Always set a strong <code class="inline">JWT_SECRET</code>. Run <code class="inline">openssl rand -hex 32</code> to generate one. Never reuse this value across environments.</p>
+        <p><strong>Security:</strong> The server refuses to start with a weak or placeholder <code class="inline">JWT_SECRET</code>. Never reuse it across environments.</p>
       </div>
+
+      <h3>Lifecycle machine credential</h3>
+      <p><code class="inline">PABAWI_LIFECYCLE_TOKEN</code> is for unattended clients (scripts, cron jobs, webhooks) that drive <code class="inline">POST /api/inventory/:id/action</code>, <code class="inline">DELETE /api/inventory/:id</code> and <code class="inline">GET /api/inventory/:id/lifecycle-actions</code> without a user session. Send it as <code class="inline">Authorization: Bearer &lt;token&gt;</code> instead of a user JWT.</p>
+      <ul>
+        <li>When set, the server provisions a built-in <code class="inline">lifecycle-service</code> account with a "Lifecycle Service" role holding <code class="inline">read</code>, <code class="inline">lifecycle</code> and <code class="inline">destroy</code> on <code class="inline">proxmox</code>, <code class="inline">aws</code> and <code class="inline">azure</code>, subject to <code class="inline">ALLOW_DESTRUCTIVE_PROVISIONING</code></li>
+        <li>The token is accepted on <code class="inline">/api/inventory</code> only</li>
+        <li>To change its scope, edit the role's permissions (the role is not rewritten on restart; do not delete it)</li>
+        <li>To revoke: deactivate the <code class="inline">lifecycle-service</code> account (immediate) or unset the variable and restart</li>
+      </ul>
+    </div>
+
+    <div class="docs-section" id="sso-config">
+      <h2>Entra ID SSO &amp; LDAP</h2>
+
+      <h3>Azure Entra ID SSO</h3>
+      <p>Optional federated login via OpenID Connect. When enabled, the login page shows "Sign in with Microsoft" alongside local login. New federated users are provisioned automatically with the default viewer role.</p>
+      <table class="docs-table">
+        <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>ENTRA_ID_ENABLED</td><td>false</td><td>Set to <code class="inline">"true"</code> to enable; other <code class="inline">ENTRA_ID_*</code> vars are ignored otherwise</td></tr>
+          <tr><td>ENTRA_ID_TENANT_ID</td><td>required</td><td>Azure tenant (directory) ID</td></tr>
+          <tr><td>ENTRA_ID_CLIENT_ID</td><td>required</td><td>Application (client) ID</td></tr>
+          <tr><td>ENTRA_ID_CLIENT_SECRET</td><td>required</td><td>Client secret value (secret)</td></tr>
+          <tr><td>ENTRA_ID_REDIRECT_URI</td><td>required</td><td><code class="inline">https://your-host/api/auth/entra-id/callback</code>, must match the app registration</td></tr>
+          <tr><td>ENTRA_ID_SCOPES</td><td>openid,profile,email</td><td>Comma-separated OAuth scopes</td></tr>
+          <tr><td>ENTRA_ID_GROUP_MAPPING</td><td>(none)</td><td>JSON object mapping Azure group IDs to Pabawi role names, e.g. <code class="inline">{"uuid-1":"administrator"}</code></td></tr>
+          <tr><td>ENTRA_ID_POST_LOGOUT_REDIRECT_URI</td><td>(app base URL)</td><td>Where Microsoft redirects after SSO logout</td></tr>
+          <tr><td>ENTRA_ID_JWKS_CACHE_TTL_MS</td><td>86400000</td><td>JWKS signing key cache (24 h)</td></tr>
+        </tbody>
+      </table>
+      <p>With <code class="inline">ENTRA_ID_ENABLED=true</code>, the four required variables must all be set or the server refuses to start. When <code class="inline">ENTRA_ID_GROUP_MAPPING</code> is set, roles are synchronized from Azure group memberships at each SSO login; manual grants are preserved.</p>
+
+      <h3>LDAP directory service</h3>
+      <p>Optional LDAP / Active Directory login with read-only directory operations and group-to-role mapping. LDAP is disabled by default; when enabled, an invalid configuration fails startup, while an unreachable directory does not prevent startup or local access. No role is granted automatically: configure group mappings or grant a role manually after the first login. Changes require a restart.</p>
+      <table class="docs-table">
+        <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>LDAP_ENABLED</td><td>false</td><td>Strict boolean</td></tr>
+          <tr><td>LDAP_DIRECTORY_ID</td><td>required</td><td>Stable identifier (letters, digits, <code class="inline">_</code>, <code class="inline">-</code>)</td></tr>
+          <tr><td>LDAP_DIRECTORY_TYPE</td><td>required</td><td><code class="inline">ad</code> or <code class="inline">openldap</code></td></tr>
+          <tr><td>LDAP_HOSTNAME</td><td>required</td><td>FQDN, no protocol, path or credentials</td></tr>
+          <tr><td>LDAP_PORT</td><td>636 / 389</td><td>636 for LDAPS, 389 for StartTLS</td></tr>
+          <tr><td>LDAP_FAILOVER_ENDPOINTS</td><td>[]</td><td>JSON array of extra <code class="inline">{"hostname","port"}</code> objects (max four)</td></tr>
+          <tr><td>LDAP_TLS_MODE</td><td>ldaps</td><td><code class="inline">ldaps</code> or <code class="inline">starttls</code>; TLS 1.2+ and hostname validation always required</td></tr>
+          <tr><td>LDAP_CA_FILE</td><td>(system trust)</td><td>PEM CA bundle added to system trust</td></tr>
+          <tr><td>LDAP_LOOKUP_USER / LDAP_LOOKUP_PASSWORD</td><td>required</td><td>Lookup DN and password (secret), unless <code class="inline">LDAP_ANONYMOUS_LOOKUP=true</code></td></tr>
+          <tr><td>LDAP_BASE_DN</td><td>required</td><td>Base DN</td></tr>
+          <tr><td>LDAP_USER_ELIGIBILITY_FILTER</td><td>(empty)</td><td>Required for OpenLDAP, e.g. <code class="inline">(employeeType=active)</code>; AD uses a built-in policy</td></tr>
+          <tr><td>LDAP_SEARCH_NESTED_GROUPS</td><td>false</td><td>Include nested group membership</td></tr>
+          <tr><td>LDAP_REVALIDATION_INTERVAL_SECONDS</td><td>300</td><td>Maximum age of a successful eligibility check (max 300)</td></tr>
+          <tr><td>LDAP_CONNECT_TIMEOUT_SECONDS / LDAP_OPERATION_TIMEOUT_SECONDS / LDAP_REQUEST_TIMEOUT_SECONDS</td><td>10 / 10 / 30</td><td>Timeouts (max 30 / 30 / 60)</td></tr>
+          <tr><td>LDAP_MAX_CONCURRENT_OPERATIONS</td><td>10</td><td>Max 100; excess requests are rejected temporarily</td></tr>
+        </tbody>
+      </table>
+      <p>The user and group attribute mappings (<code class="inline">LDAP_USER_*</code>, <code class="inline">LDAP_GROUP_*</code>) default to sensible values per directory type, and nested-group and search limits are tunable. See the <a href="https://github.com/example42/pabawi/blob/main/docs/configuration.md#ldap-directory-service" target="_blank" rel="noopener">upstream configuration guide</a> for the full list. LDAP administration endpoints require <code class="inline">rbac:admin</code>.</p>
+    </div>
+
+    <div class="docs-section" id="whitelist-config">
+      <h2>Command Whitelist</h2>
+
+      <table class="docs-table">
+        <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>COMMAND_WHITELIST_ALLOW_ALL</td><td>false</td><td><code class="inline">true</code> skips the whitelist check (dev only)</td></tr>
+          <tr><td>COMMAND_WHITELIST</td><td>[]</td><td>JSON array of allowed commands</td></tr>
+          <tr><td>COMMAND_WHITELIST_MATCH_MODE</td><td>exact</td><td><code class="inline">exact</code> (full match) or <code class="inline">prefix</code> (starts-with)</td></tr>
+        </tbody>
+      </table>
+
+      <div class="docs-code">
+        <pre>
+<span class="c-cmt"># Exact match</span>
+<span class="c-key">COMMAND_WHITELIST</span>=<span class="c-val">'["uptime","df -h","free -m","systemctl status nginx"]'</span>
+<span class="c-key">COMMAND_WHITELIST_MATCH_MODE</span>=<span class="c-val">exact</span>
+
+<span class="c-cmt"># Prefix match (allows "systemctl status *")</span>
+<span class="c-key">COMMAND_WHITELIST</span>=<span class="c-val">'["systemctl status","journalctl -u"]'</span>
+<span class="c-key">COMMAND_WHITELIST_MATCH_MODE</span>=<span class="c-val">prefix</span></pre>
+      </div>
+
+      <p>The whitelist is enforced on <strong>every</strong> command-execution path: single-node, multi-node batch, and re-execution. Shell metacharacters (<code class="inline">; | &amp; ` $() {} * ? [] ~ &lt; &gt;</code>, backslash and newlines) and commands beginning with <code class="inline">-</code> are <strong>always</strong> rejected, even with <code class="inline">COMMAND_WHITELIST_ALLOW_ALL=true</code>.</p>
+
+      <div class="docs-callout warn">
+        <p><strong>Never</strong> set <code class="inline">COMMAND_WHITELIST_ALLOW_ALL=true</code> in production, and never whitelist destructive commands (<code class="inline">rm</code>, <code class="inline">dd</code>, <code class="inline">mkfs</code>).</p>
+      </div>
+    </div>
+
+    <div class="docs-section" id="runtime-config">
+      <h2>Streaming, Console, Cache &amp; Queue</h2>
+
+      <h3>Execution queue</h3>
+      <table class="docs-table">
+        <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>CONCURRENT_EXECUTION_LIMIT</td><td>5</td><td>Shared per-process concurrency for commands, tasks, playbooks, packages, Puppet runs, re-execution and batches</td></tr>
+          <tr><td>MAX_QUEUE_SIZE</td><td>50</td><td>Max queued executions before rejecting</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Caching</h3>
+      <table class="docs-table">
+        <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>CACHE_INVENTORY_TTL</td><td>30000</td><td>Inventory cache TTL in ms (must be positive)</td></tr>
+          <tr><td>CACHE_FACTS_TTL</td><td>300000</td><td>Node facts cache TTL in ms (must be positive)</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Streaming</h3>
+      <table class="docs-table">
+        <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>STREAMING_BUFFER_MS</td><td>100</td><td>Output batch interval in ms (also the worst-case delay)</td></tr>
+          <tr><td>STREAMING_MAX_OUTPUT_SIZE</td><td>10485760</td><td>Max output per execution in bytes (10 MB)</td></tr>
+          <tr><td>STREAMING_MAX_LINE_LENGTH</td><td>10000</td><td>Max characters per line before truncation</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Console (VNC / Terminal)</h3>
+      <table class="docs-table">
+        <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>CONSOLE_SESSION_TIMEOUT_MS</td><td>300000</td><td>Idle session timeout (5 min)</td></tr>
+          <tr><td>CONSOLE_MAX_SESSION_DURATION</td><td>28800000</td><td>Absolute session lifetime (8 h)</td></tr>
+          <tr><td>CONSOLE_MAX_CONCURRENT_SESSIONS</td><td>3</td><td>Max sessions per user per process</td></tr>
+          <tr><td>CONSOLE_HEARTBEAT_INTERVAL_MS</td><td>30000</td><td>Heartbeat interval (must be below the idle timeout)</td></tr>
+          <tr><td>CONSOLE_VERIFY_UPSTREAM_TLS</td><td>true</td><td>Verify the upstream console host certificate. Set <code class="inline">false</code> only on trusted networks with self-signed certs</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="docs-section" id="safety-config">
+      <h2>Provisioning Safety</h2>
+
+      <table class="docs-table">
+        <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>ALLOW_DESTRUCTIVE_PROVISIONING</td><td>false</td><td>Allow destroy/terminate/deallocate across all provisioning plugins. Returns <code class="inline">403 DESTRUCTIVE_ACTION_DISABLED</code> when false</td></tr>
+        </tbody>
+      </table>
+      <p>Keep it <code class="inline">false</code> in production to prevent accidental VM/instance deletion.</p>
     </div>
 
     <!-- ===== INTEGRATIONS ===== -->
     <div class="docs-section" id="integrations">
       <h2>Integrations Overview</h2>
-      <p>Pabawi uses a plugin architecture. Each integration is independent — disable what you don't need, and the rest continue working. The <code class="inline">IntegrationManager</code> fans out inventory and fact requests to all enabled plugins and merges results using a priority system.</p>
+      <p>Pabawi uses a plugin architecture. Each integration is independent: a failed initialization is logged and the others keep working. <code class="inline">IntegrationManager</code> merges inventory and facts from all enabled plugins, and higher source priorities win during merging.</p>
 
       <table class="docs-table">
-        <thead><tr><th>Plugin</th><th>Priority</th><th>Execution</th><th>Inventory</th><th>Provisioning</th></tr></thead>
+        <thead><tr><th>Plugin</th><th>Priority</th><th>Type</th><th>Provides</th></tr></thead>
         <tbody>
-          <tr><td>SSH</td><td>50 (highest)</td><td>✓</td><td>✓</td><td>—</td></tr>
-          <tr><td>Puppetserver</td><td>20</td><td>—</td><td>✓</td><td>—</td></tr>
-          <tr><td>Bolt</td><td>10</td><td>✓</td><td>✓</td><td>—</td></tr>
-          <tr><td>PuppetDB</td><td>10</td><td>—</td><td>✓</td><td>—</td></tr>
-          <tr><td>Ansible</td><td>8</td><td>✓</td><td>✓</td><td>—</td></tr>
-          <tr><td>Hiera</td><td>6</td><td>—</td><td>—</td><td>—</td></tr>
-          <tr><td>Proxmox</td><td>7</td><td>—</td><td>✓</td><td>✓ VMs &amp; LXC</td></tr>
-          <tr><td>AWS</td><td>7</td><td>—</td><td>✓</td><td>✓ EC2</td></tr>
-          <tr><td>Azure</td><td>7</td><td>—</td><td>✓</td><td>✓ VMs</td></tr>
+          <tr><td>SSH</td><td>50 (highest)</td><td>Information + execution</td><td>Inventory, commands</td></tr>
+          <tr><td>PuppetDB</td><td>10</td><td>Information</td><td>Inventory, facts, reports, catalogs, events</td></tr>
+          <tr><td>Puppetserver</td><td>8</td><td>Information</td><td>Inventory, facts, catalogs, environments, metrics</td></tr>
+          <tr><td>Checkmk</td><td>8</td><td>Information</td><td>Host inventory, live service status, state-change events</td></tr>
+          <tr><td>Proxmox</td><td>7</td><td>Information + execution</td><td>Inventory, lifecycle, provisioning (VMs &amp; LXC)</td></tr>
+          <tr><td>AWS</td><td>7</td><td>Information + execution</td><td>Inventory, lifecycle, provisioning (EC2)</td></tr>
+          <tr><td>Azure</td><td>7</td><td>Information + execution</td><td>Inventory, lifecycle, provisioning (VMs)</td></tr>
+          <tr><td>Hiera</td><td>6</td><td>Information</td><td>Hierarchy browsing, lookups, code analysis</td></tr>
+          <tr><td>Bolt</td><td>5</td><td>Information + execution</td><td>Inventory, commands, tasks, Puppet runs, packages</td></tr>
+          <tr><td>Ansible</td><td>5</td><td>Information + execution</td><td>Inventory, commands, playbooks, packages</td></tr>
         </tbody>
       </table>
+      <p>SSH and Proxmox also accept priority settings (<code class="inline">SSH_PRIORITY</code>, <code class="inline">PROXMOX_PRIORITY</code>). Each integration has an in-app setup guide that generates a ready-to-paste <code class="inline">.env</code> snippet.</p>
     </div>
 
     <div class="docs-section" id="bolt">
       <h2>Bolt Integration</h2>
-      <p>Bolt provides command execution, task execution, and inventory discovery. Pabawi spawns the Bolt CLI directly — your existing Bolt project and inventory are used as-is.</p>
+      <p>Bolt is Pabawi's primary execution tool: command execution, task execution, Puppet runs, and package installation. Pabawi spawns the Bolt CLI directly and uses your existing Bolt project and inventory as-is. The Bolt CLI must be installed on the host (it is bundled in the <code class="inline">batteries</code> image).</p>
 
       <table class="docs-table">
-        <thead><tr><th>Variable</th><th>Description</th></tr></thead>
+        <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
-          <tr><td>BOLT_ENABLED</td><td>true / false</td></tr>
-          <tr><td>BOLT_PROJECT_PATH</td><td>Absolute path to your Bolt project directory</td></tr>
-          <tr><td>BOLT_COMMAND_TIMEOUT</td><td>Execution timeout in seconds (default: 120)</td></tr>
-          <tr><td>BOLT_INVENTORY_FILE</td><td>Path to inventory.yaml (default: auto-detected)</td></tr>
+          <tr><td>BOLT_PROJECT_PATH</td><td>cwd</td><td>Bolt project directory containing <code class="inline">inventory.yaml</code> and <code class="inline">bolt-project.yaml</code></td></tr>
+          <tr><td>BOLT_EXECUTION_TIMEOUT</td><td>300000</td><td>Max execution time per command in ms (5 min)</td></tr>
+          <tr><td>BOLT_PACKAGE_TASKS</td><td>built-in <code class="inline">package</code></td><td>JSON array of package task definitions backing the Install Package UI</td></tr>
         </tbody>
       </table>
+
+      <div class="docs-code">
+        <pre>
+<span class="c-cmt"># bolt-project.yaml: color: false is critical, ANSI codes break JSON parsing</span>
+<span class="c-key">name</span>: my-project
+<span class="c-key">modulepath</span>:
+  - modules
+<span class="c-key">color</span>: <span class="c-val">false</span>
+
+<span class="c-cmt"># Package tasks: parameterMapping maps UI fields to task parameter names</span>
+<span class="c-key">BOLT_PACKAGE_TASKS</span>=<span class="c-val">'[{"name":"tp::install","label":"Tiny Puppet","parameterMapping":{"packageName":"app","ensure":"ensure","settings":"settings"}}]'</span></pre>
+      </div>
 
       <div class="docs-callout">
-        <p><strong>Note:</strong> The Bolt user must have read access to the project directory and network access to target nodes. Bolt tasks are automatically discovered from the project's <code class="inline">modules/</code> directory.</p>
+        <p><strong>Note:</strong> Commands are validated against the <a href="#whitelist-config">command whitelist</a> before execution. Bolt tasks are discovered from the project's installed modules (<code class="inline">bolt module install</code>).</p>
       </div>
-    </div>
-
-    <div class="docs-section" id="puppetdb">
-      <h2>PuppetDB Integration</h2>
-      <p>PuppetDB provides rich inventory, node facts, Puppet run reports, and event data. Supports both Puppet Enterprise and Open Source Puppet / OpenVox.</p>
-
-      <table class="docs-table">
-        <thead><tr><th>Variable</th><th>Description</th></tr></thead>
-        <tbody>
-          <tr><td>PUPPETDB_ENABLED</td><td>true / false</td></tr>
-          <tr><td>PUPPETDB_URL</td><td>PuppetDB URL (e.g. <code class="inline">https://puppet.example.com:8081</code>)</td></tr>
-          <tr><td>PUPPETDB_SSL_CERT</td><td>Path to client SSL certificate (.pem)</td></tr>
-          <tr><td>PUPPETDB_SSL_KEY</td><td>Path to client SSL private key (.pem)</td></tr>
-          <tr><td>PUPPETDB_SSL_CA</td><td>Path to CA certificate</td></tr>
-          <tr><td>PUPPETDB_TOKEN</td><td>PE RBAC token (alternative to SSL certs)</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="docs-section" id="puppetserver">
-      <h2>Puppetserver Integration</h2>
-      <p>Puppetserver integration provides node certificate listing, server status, and catalog compilation.</p>
-
-      <table class="docs-table">
-        <thead><tr><th>Variable</th><th>Description</th></tr></thead>
-        <tbody>
-          <tr><td>PUPPETSERVER_ENABLED</td><td>true / false</td></tr>
-          <tr><td>PUPPETSERVER_URL</td><td>Puppetserver URL (e.g. <code class="inline">https://puppet.example.com:8140</code>)</td></tr>
-          <tr><td>PUPPETSERVER_SSL_CERT</td><td>Path to client certificate</td></tr>
-          <tr><td>PUPPETSERVER_SSL_KEY</td><td>Path to client private key</td></tr>
-          <tr><td>PUPPETSERVER_SSL_CA</td><td>Path to CA certificate</td></tr>
-          <tr><td>PUPPETSERVER_ENVIRONMENT</td><td>Default environment (default: production)</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="docs-section" id="hiera">
-      <h2>Hiera Integration</h2>
-      <p>Browse and resolve Hiera data hierarchically, with fact-based interpolation and class-aware key analysis. Requires a local copy of your Puppet control repository.</p>
-
-      <table class="docs-table">
-        <thead><tr><th>Variable</th><th>Description</th></tr></thead>
-        <tbody>
-          <tr><td>HIERA_ENABLED</td><td>true / false</td></tr>
-          <tr><td>HIERA_CONTROL_REPO_PATH</td><td>Absolute path to your control repo</td></tr>
-          <tr><td>HIERA_ENVIRONMENTS</td><td>Comma-separated environment list (default: production)</td></tr>
-          <tr><td>HIERA_DEFAULT_ENVIRONMENT</td><td>Default environment for lookups</td></tr>
-        </tbody>
-      </table>
     </div>
 
     <div class="docs-section" id="ansible">
       <h2>Ansible Integration</h2>
-      <p>Run ad-hoc commands, execute playbooks, and discover inventory via Ansible. Pabawi spawns the Ansible CLI using your existing project.</p>
+      <p>Ad-hoc command execution, package installation, and playbook execution on managed hosts. Requires <code class="inline">ansible</code> and <code class="inline">ansible-playbook</code> in <code class="inline">PATH</code> and a reachable inventory (INI or YAML).</p>
 
       <table class="docs-table">
-        <thead><tr><th>Variable</th><th>Description</th></tr></thead>
+        <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
-          <tr><td>ANSIBLE_ENABLED</td><td>true / false</td></tr>
-          <tr><td>ANSIBLE_PROJECT_PATH</td><td>Absolute path to your Ansible project</td></tr>
-          <tr><td>ANSIBLE_INVENTORY_PATH</td><td>Path to inventory file or directory</td></tr>
-          <tr><td>ANSIBLE_COMMAND_TIMEOUT</td><td>Execution timeout in seconds (default: 120)</td></tr>
-          <tr><td>ANSIBLE_VAULT_PASSWORD_FILE</td><td>Path to vault password file (optional)</td></tr>
+          <tr><td>ANSIBLE_ENABLED</td><td>false</td><td>Set to <code class="inline">true</code> to enable</td></tr>
+          <tr><td>ANSIBLE_PROJECT_PATH</td><td>cwd</td><td>Ansible project directory (working directory for commands)</td></tr>
+          <tr><td>ANSIBLE_INVENTORY_PATH</td><td>inventory/hosts</td><td>Inventory file path relative to the project, or absolute</td></tr>
+          <tr><td>ANSIBLE_EXECUTION_TIMEOUT</td><td>300000</td><td>Max execution time in ms</td></tr>
         </tbody>
       </table>
+
+      <p>Place playbooks in the project (e.g. <code class="inline">playbooks/</code>); they appear in the <strong>Run Playbook</strong> section on node detail pages. Validate from the CLI first:</p>
+      <div class="docs-code">
+        <pre>
+<span class="c-prompt">$ </span><span class="c-cmd">cd $ANSIBLE_PROJECT_PATH</span>
+<span class="c-prompt">$ </span><span class="c-cmd">ansible all -i inventory/hosts -m ping</span>
+<span class="c-prompt">$ </span><span class="c-cmd">ansible-playbook -i inventory/hosts playbooks/site.yml --check</span></pre>
+      </div>
     </div>
 
     <div class="docs-section" id="ssh">
       <h2>SSH Integration</h2>
-      <p>Direct SSH command execution — the simplest integration. Works standalone without any other tools. Ideal for homelabs or legacy nodes outside Puppet/Ansible.</p>
+      <p>Direct SSH execution without Bolt or Ansible, using the embedded SSH client. Hosts are discovered from an OpenSSH-format config file. Ideal for homelabs or nodes outside Puppet/Ansible.</p>
 
       <table class="docs-table">
-        <thead><tr><th>Variable</th><th>Description</th></tr></thead>
+        <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
-          <tr><td>SSH_ENABLED</td><td>true / false</td></tr>
-          <tr><td>SSH_CONFIG_PATH</td><td>Path to SSH config file (default: ~/.ssh/config)</td></tr>
-          <tr><td>SSH_DEFAULT_USER</td><td>Default SSH user for connections</td></tr>
-          <tr><td>SSH_DEFAULT_KEY_PATH</td><td>Default private key path</td></tr>
-          <tr><td>SSH_USE_SUDO</td><td>Prepend sudo to commands (default: false)</td></tr>
-          <tr><td>SSH_CONNECTION_TIMEOUT</td><td>Connection timeout in seconds (default: 10)</td></tr>
-          <tr><td>SSH_MAX_CONNECTIONS</td><td>Connection pool size (default: 10)</td></tr>
-          <tr><td>SSH_INVENTORY</td><td>Static host list (JSON array of host objects)</td></tr>
+          <tr><td>SSH_ENABLED</td><td>false</td><td>Enable SSH</td></tr>
+          <tr><td>SSH_CONFIG_PATH</td><td>unset</td><td>OpenSSH inventory config path</td></tr>
+          <tr><td>SSH_DEFAULT_USER</td><td>required when enabled</td><td>Default remote username</td></tr>
+          <tr><td>SSH_DEFAULT_PORT</td><td>22</td><td>Remote port</td></tr>
+          <tr><td>SSH_DEFAULT_KEY</td><td>unset</td><td>Private-key file path</td></tr>
+          <tr><td>SSH_HOST_KEY_CHECK</td><td>true</td><td>Require a trusted server fingerprint</td></tr>
+          <tr><td>SSH_HOST_FINGERPRINTS_PATH</td><td>unset</td><td>Managed JSON trust file, required for verified connections</td></tr>
+          <tr><td>SSH_CONNECTION_TIMEOUT</td><td>30</td><td>Connection timeout in seconds (5-300)</td></tr>
+          <tr><td>SSH_COMMAND_TIMEOUT</td><td>300</td><td>Command timeout in seconds (10-3600)</td></tr>
+          <tr><td>SSH_MAX_CONNECTIONS</td><td>50</td><td>Pool size (1-1000)</td></tr>
+          <tr><td>SSH_MAX_CONNECTIONS_PER_HOST</td><td>5</td><td>Connections per host (1-100)</td></tr>
+          <tr><td>SSH_IDLE_TIMEOUT</td><td>300</td><td>Pool idle timeout in seconds (10-3600)</td></tr>
+          <tr><td>SSH_CONCURRENCY_LIMIT</td><td>10</td><td>Parallel SSH commands (1-100)</td></tr>
+          <tr><td>SSH_PRIORITY</td><td>50</td><td>Source priority</td></tr>
+          <tr><td>SSH_SUDO_ENABLED</td><td>false</td><td>Enable privilege escalation</td></tr>
+          <tr><td>SSH_SUDO_COMMAND</td><td>sudo</td><td>Escalation command</td></tr>
+          <tr><td>SSH_SUDO_PASSWORDLESS</td><td>true</td><td>Use passwordless escalation</td></tr>
+          <tr><td>SSH_SUDO_PASSWORD</td><td>unset</td><td>Escalation password when passwordless is false (secret)</td></tr>
+          <tr><td>SSH_SUDO_USER</td><td>root</td><td>Escalation target user</td></tr>
         </tbody>
       </table>
 
-      <div class="docs-callout tip">
-        <p><strong>Tip:</strong> Set <code class="inline">SSH_INVENTORY</code> to a JSON array to define hosts when no other inventory source is configured: <code class="inline">SSH_INVENTORY=[{"name":"web01","host":"192.168.1.10"}]</code></p>
+      <h3>SSH config file</h3>
+      <p>Supported keywords: <code class="inline">Host</code>, <code class="inline">HostName</code>, <code class="inline">User</code>, <code class="inline">Port</code>, <code class="inline">IdentityFile</code>. A comment <code class="inline"># Groups: group1,group2</code> before a <code class="inline">Host</code> block assigns inventory groups.</p>
+      <div class="docs-code">
+        <pre>
+<span class="c-cmt"># Groups: webservers,production</span>
+Host web01
+    HostName 192.168.1.10
+    User deploy
+    Port 22
+    IdentityFile ~/.ssh/deploy_key</pre>
       </div>
+
+      <h3>Host trust</h3>
+      <p>With <code class="inline">SSH_HOST_KEY_CHECK=true</code> (the default), Pabawi uses an operator-managed JSON map of destination to accepted OpenSSH SHA-256 fingerprints. It does not read <code class="inline">known_hosts</code>, implement trust on first use, or accept host certificates. Unknown or changed keys and missing or malformed trust files fail closed before authentication.</p>
+      <div class="docs-code">
+        <pre>
+{
+  "[192.168.1.10]:22": ["SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"],
+  "[db.example.com]:2222": ["SHA256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"]
+}</pre>
+      </div>
+      <ul>
+        <li>Use lowercase names, brackets and an explicit port (including 22); IPv6 uses <code class="inline">[::1]:2222</code></li>
+        <li>Get fingerprints from a trusted console: <code class="inline">ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub -E sha256</code>. <code class="inline">ssh-keyscan</code> alone is not proof of identity</li>
+        <li>Mount the file read-only. Restart the SSH integration after trust changes: updating pins does not revoke already-authenticated pooled sessions</li>
+        <li>Multiple fingerprints per endpoint allow planned key rotation. <code class="inline">SSH_HOST_KEY_CHECK=false</code> disables protection and logs a warning</li>
+      </ul>
+    </div>
+
+    <div class="docs-section" id="puppetdb">
+      <h2>PuppetDB Integration</h2>
+      <p>Node inventory, facts, Puppet run reports, catalogs, and events. Requires PuppetDB 6.0+, reachable on port 8081 (HTTPS) or 8080 (HTTP, localhost), with client certificates signed by the Puppetserver CA or a PE auth token.</p>
+
+      <table class="docs-table">
+        <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>PUPPETDB_ENABLED</td><td>false</td><td>Set to <code class="inline">true</code> to enable</td></tr>
+          <tr><td>PUPPETDB_SERVER_URL</td><td>required</td><td>PuppetDB URL (e.g. <code class="inline">https://puppetdb:8081</code>)</td></tr>
+          <tr><td>PUPPETDB_PORT</td><td>from URL</td><td>Override port</td></tr>
+          <tr><td>PUPPETDB_TOKEN</td><td>unset</td><td>Authentication token (secret)</td></tr>
+          <tr><td>PUPPETDB_TIMEOUT</td><td>30000</td><td>Request timeout in ms</td></tr>
+          <tr><td>PUPPETDB_RETRY_ATTEMPTS / PUPPETDB_RETRY_DELAY</td><td>3 / 1000</td><td>Retries on failure, delay in ms</td></tr>
+          <tr><td>PUPPETDB_CACHE_TTL</td><td>300000</td><td>Response cache TTL in ms</td></tr>
+          <tr><td>PUPPETDB_SSL_ENABLED</td><td>true</td><td>Enable SSL verification</td></tr>
+          <tr><td>PUPPETDB_SSL_CA / _CERT / _KEY</td><td>unset</td><td>Paths to CA, client certificate and client key</td></tr>
+          <tr><td>PUPPETDB_SSL_REJECT_UNAUTHORIZED</td><td>true</td><td>Reject invalid certs; <code class="inline">false</code> for self-signed</td></tr>
+          <tr><td>PUPPETDB_CIRCUIT_BREAKER_THRESHOLD</td><td>5</td><td>Failures before opening the circuit</td></tr>
+          <tr><td>PUPPETDB_CIRCUIT_BREAKER_TIMEOUT / _RESET_TIMEOUT</td><td>60000 / 30000</td><td>Open time and half-open delay in ms</td></tr>
+        </tbody>
+      </table>
+
+      <div class="docs-code">
+        <pre>
+<span class="c-cmt"># Remote HTTPS with SSL client certs</span>
+<span class="c-key">PUPPETDB_ENABLED</span>=<span class="c-val">true</span>
+<span class="c-key">PUPPETDB_SERVER_URL</span>=<span class="c-val">https://puppetdb.example.com</span>
+<span class="c-key">PUPPETDB_PORT</span>=<span class="c-val">8081</span>
+<span class="c-key">PUPPETDB_SSL_CA</span>=<span class="c-val">/opt/pabawi/certs/ca.pem</span>
+<span class="c-key">PUPPETDB_SSL_CERT</span>=<span class="c-val">/opt/pabawi/certs/client.crt</span>
+<span class="c-key">PUPPETDB_SSL_KEY</span>=<span class="c-val">/opt/pabawi/certs/client.key</span></pre>
+      </div>
+      <p>If Pabawi runs on a different host than the Puppetserver, generate a certificate there (<code class="inline">puppetserver ca generate --certname pabawi.example.com</code>) and copy the cert, key and CA. For Puppet Enterprise, set <code class="inline">PUPPETDB_TOKEN</code> instead.</p>
+    </div>
+
+    <div class="docs-section" id="puppetserver">
+      <h2>Puppetserver Integration</h2>
+      <p>Node inventory (from the CA), node status, facts, catalog compilation and cross-environment comparison, environment management, and service metrics. Requires Puppetserver 6.x or 7.x on port 8140, with an SSL client certificate or PE RBAC token.</p>
+
+      <table class="docs-table">
+        <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>PUPPETSERVER_ENABLED</td><td>false</td><td>Set to <code class="inline">true</code> to enable</td></tr>
+          <tr><td>PUPPETSERVER_SERVER_URL</td><td>required</td><td>Puppetserver URL (e.g. <code class="inline">https://puppet:8140</code>)</td></tr>
+          <tr><td>PUPPETSERVER_PORT</td><td>from URL</td><td>Override port</td></tr>
+          <tr><td>PUPPETSERVER_TOKEN</td><td>unset</td><td>Authentication token (secret)</td></tr>
+          <tr><td>PUPPETSERVER_TIMEOUT</td><td>30000</td><td>Request timeout in ms</td></tr>
+          <tr><td>PUPPETSERVER_RETRY_ATTEMPTS / _RETRY_DELAY</td><td>3 / 1000</td><td>Retries on failure, delay in ms</td></tr>
+          <tr><td>PUPPETSERVER_INACTIVITY_THRESHOLD</td><td>3600</td><td>Seconds without check-in before a node is considered inactive</td></tr>
+          <tr><td>PUPPETSERVER_CACHE_TTL</td><td>300000</td><td>Response cache TTL in ms</td></tr>
+          <tr><td>PUPPETSERVER_SSL_ENABLED</td><td>true</td><td>Enable SSL verification</td></tr>
+          <tr><td>PUPPETSERVER_SSL_CA / _CERT / _KEY</td><td>unset</td><td>Paths to CA, client certificate and client key</td></tr>
+          <tr><td>PUPPETSERVER_SSL_REJECT_UNAUTHORIZED</td><td>true</td><td>Reject invalid certs</td></tr>
+          <tr><td>PUPPETSERVER_CIRCUIT_BREAKER_THRESHOLD / _TIMEOUT / _RESET_TIMEOUT</td><td>5 / 60000 / 30000</td><td>Circuit breaker settings</td></tr>
+        </tbody>
+      </table>
+
+      <div class="docs-callout">
+        <p><strong>cli_auth extension:</strong> for Pabawi on a separate host, the client certificate needs the <code class="inline">cli_auth</code> extension (OID <code class="inline">1.3.6.1.4.1.34380.1.3.39</code>) for CA management endpoints; without it, certificate lists fall back to PuppetDB data. Use <code class="inline">./scripts/generate-pabawi-cert.sh</code> from the Pabawi repository on the Puppetserver, then <code class="inline">puppetserver ca sign --certname pabawi</code>. Puppetserver only lists nodes with signed certificates.</p>
+      </div>
+    </div>
+
+    <div class="docs-section" id="hiera">
+      <h2>Hiera Integration</h2>
+      <p>Browse and resolve Hiera data from your Puppet control repository: hierarchy browser, node lookups, key search, cross-node view, code analysis, and optional catalog compilation. Requires read access to a control repo containing <code class="inline">hiera.yaml</code>.</p>
+
+      <table class="docs-table">
+        <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>HIERA_ENABLED</td><td>false</td><td>Set to <code class="inline">true</code> to enable</td></tr>
+          <tr><td>HIERA_CONTROL_REPO_PATH</td><td>required</td><td>Path to the Puppet control repo</td></tr>
+          <tr><td>HIERA_CONFIG_PATH</td><td>hiera.yaml</td><td>Hiera config file relative to the control repo</td></tr>
+          <tr><td>HIERA_ENVIRONMENTS</td><td>["production"]</td><td>JSON array of environments</td></tr>
+          <tr><td>HIERA_FACT_SOURCE_PREFER_PUPPETDB</td><td>true</td><td>Use PuppetDB for fact interpolation when available</td></tr>
+          <tr><td>HIERA_FACT_SOURCE_LOCAL_PATH</td><td>unset</td><td>Local per-node JSON facts directory (fallback)</td></tr>
+          <tr><td>HIERA_CATALOG_COMPILATION_ENABLED</td><td>false</td><td>Enable catalog compilation (requires the Puppet CLI)</td></tr>
+          <tr><td>HIERA_CATALOG_COMPILATION_TIMEOUT / _CACHE_TTL</td><td>60000 / 300000</td><td>Timeout and cache TTL in ms</td></tr>
+          <tr><td>HIERA_CACHE_ENABLED</td><td>true</td><td>Enable the Hiera data cache</td></tr>
+          <tr><td>HIERA_CACHE_TTL</td><td>300000</td><td>Cache TTL in ms</td></tr>
+          <tr><td>HIERA_CACHE_MAX_ENTRIES</td><td>10000</td><td>Max cache entries</td></tr>
+          <tr><td>HIERA_CODE_ANALYSIS_ENABLED</td><td>true</td><td>Enable Puppet code analysis</td></tr>
+          <tr><td>HIERA_CODE_ANALYSIS_LINT_ENABLED</td><td>true</td><td>Run puppet-lint</td></tr>
+          <tr><td>HIERA_CODE_ANALYSIS_MODULE_UPDATE_CHECK</td><td>true</td><td>Check for module updates</td></tr>
+          <tr><td>HIERA_CODE_ANALYSIS_INTERVAL</td><td>3600000</td><td>Analysis interval in ms (1 hour)</td></tr>
+          <tr><td>HIERA_CODE_ANALYSIS_EXCLUSION_PATTERNS</td><td>[]</td><td>JSON array of glob patterns to exclude, e.g. <code class="inline">["vendor/","spec/"]</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="docs-section" id="checkmk">
+      <h2>Checkmk Integration</h2>
+      <p>Host inventory (priority 8), live service monitoring status, and state-change events. Inventory and monitoring data are fetched live; health probes are cached. Incomplete credentials skip plugin registration with a warning.</p>
+
+      <table class="docs-table">
+        <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>CHECKMK_ENABLED</td><td>false</td><td>Set to <code class="inline">true</code> to enable</td></tr>
+          <tr><td>CHECKMK_SERVER_URL</td><td>required</td><td>Checkmk server URL (e.g. <code class="inline">https://checkmk.example.com</code>)</td></tr>
+          <tr><td>CHECKMK_SITE</td><td>unset</td><td>Site name, needed unless the URL already includes the site or full API path</td></tr>
+          <tr><td>CHECKMK_USERNAME</td><td>required</td><td>Automation user name</td></tr>
+          <tr><td>CHECKMK_PASSWORD</td><td>required</td><td>Automation user secret (secret)</td></tr>
+          <tr><td>CHECKMK_SSL_VERIFY</td><td>true</td><td>Certificate verification for REST and TLS Livestatus</td></tr>
+          <tr><td>CHECKMK_HEALTHCHECK_INTERVAL_MS</td><td>300000</td><td>Health probe cache interval in ms</td></tr>
+          <tr><td>CHECKMK_LIVESTATUS_HOST</td><td>unset</td><td>Enables Livestatus history when set</td></tr>
+          <tr><td>CHECKMK_LIVESTATUS_PORT</td><td>6557</td><td>TCP/TLS listener port</td></tr>
+          <tr><td>CHECKMK_LIVESTATUS_TLS</td><td>false</td><td>Set to exactly <code class="inline">true</code> for a TLS listener</td></tr>
+          <tr><td>CHECKMK_LIVESTATUS_TIMEOUT_MS</td><td>5000</td><td>Livestatus query timeout in ms</td></tr>
+        </tbody>
+      </table>
+      <p>Requires the <code class="inline">checkmk:read</code> permission. Without Livestatus, event history is derived from the REST API at reduced fidelity.</p>
     </div>
 
     <div class="docs-section" id="proxmox">
-      <h2>Proxmox Integration <span style="font-size:.72rem;background:rgba(251,146,60,.15);border:1px solid rgba(251,146,60,.35);color:#fb923c;padding:.15rem .55rem;border-radius:100px;vertical-align:middle;font-weight:700;letter-spacing:.04em">v0.9+</span></h2>
-      <p>Proxmox integration provides VM and LXC container inventory discovery, lifecycle management (start/stop/reboot/destroy), and provisioning — all alongside your existing config management tools.</p>
-
-      <h3>Authentication</h3>
-      <p>Token-based authentication is recommended. Create a dedicated API token in the Proxmox UI under <strong>Datacenter → Permissions → API Tokens</strong> with appropriate privileges.</p>
+      <h2>Proxmox Integration</h2>
+      <p>Discover VMs and LXC containers, manage their lifecycle, and provision new guests. Requires a Proxmox VE cluster with API access on port 8006.</p>
 
       <table class="docs-table">
-        <thead><tr><th>Variable</th><th>Description</th></tr></thead>
+        <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
-          <tr><td>PROXMOX_ENABLED</td><td>true / false</td></tr>
-          <tr><td>PROXMOX_HOST</td><td>Proxmox host (e.g. <code class="inline">proxmox.example.com</code>)</td></tr>
-          <tr><td>PROXMOX_PORT</td><td>API port (default: 8006)</td></tr>
-          <tr><td>PROXMOX_TOKEN</td><td>API token: <code class="inline">user@realm!tokenid=uuid</code> (recommended)</td></tr>
-          <tr><td>PROXMOX_USERNAME</td><td>Username for password auth (alternative to token)</td></tr>
-          <tr><td>PROXMOX_PASSWORD</td><td>Password for password auth</td></tr>
-          <tr><td>PROXMOX_REALM</td><td>Auth realm (default: pam)</td></tr>
-          <tr><td>PROXMOX_SSL_VERIFY</td><td>Verify SSL certificate (default: true)</td></tr>
-          <tr><td>PROXMOX_TIMEOUT</td><td>API timeout in ms (default: 30000)</td></tr>
+          <tr><td>PROXMOX_ENABLED</td><td>false</td><td>Set to <code class="inline">true</code> to enable</td></tr>
+          <tr><td>PROXMOX_HOST</td><td>required</td><td>Proxmox VE host, without scheme (e.g. <code class="inline">pve.example.com</code>)</td></tr>
+          <tr><td>PROXMOX_PORT</td><td>8006</td><td>API port</td></tr>
+          <tr><td>PROXMOX_TOKEN</td><td>unset</td><td>API token <code class="inline">USER@REALM!TOKENID=UUID</code> (recommended, secret)</td></tr>
+          <tr><td>PROXMOX_USERNAME</td><td>unset</td><td>Username (e.g. <code class="inline">root@pam</code>) for password auth</td></tr>
+          <tr><td>PROXMOX_PASSWORD</td><td>unset</td><td>Password (use token auth in production, secret)</td></tr>
+          <tr><td>PROXMOX_REALM</td><td>unset</td><td>Auth realm override (<code class="inline">pam</code> or <code class="inline">pve</code>)</td></tr>
+          <tr><td>PROXMOX_TIMEOUT</td><td>30000</td><td>Request timeout in ms</td></tr>
+          <tr><td>PROXMOX_PRIORITY</td><td>7</td><td>Data source priority</td></tr>
+          <tr><td>PROXMOX_SSL_REJECT_UNAUTHORIZED</td><td>true</td><td>Reject invalid certs; <code class="inline">false</code> for self-signed</td></tr>
+          <tr><td>PROXMOX_SSL_CA / _CERT / _KEY</td><td>unset</td><td>Paths to CA, client certificate and client key</td></tr>
         </tbody>
       </table>
+
+      <h3>Authentication</h3>
+      <p>Create a token in the Proxmox UI under <strong>Datacenter → Permissions → API Tokens</strong>. The token user needs <code class="inline">VM.Allocate</code>, <code class="inline">VM.Config.*</code>, <code class="inline">VM.PowerMgmt</code>, <code class="inline">VM.Audit</code> and <code class="inline">Datastore.Allocate</code>. Password auth obtains a ticket that is refreshed automatically every 2 hours.</p>
 
       <h3>Capabilities</h3>
       <ul>
-        <li><strong>Inventory</strong> — auto-discover all VMs and containers; group by node, status (running/stopped), or type (QEMU/LXC)</li>
-        <li><strong>Lifecycle</strong> — start, stop, shutdown, reboot, suspend (VMs), resume, destroy — with confirmation dialogs for destructive actions</li>
-        <li><strong>Provisioning</strong> — create new VMs and LXC containers with full parameter control via the Manage tab</li>
-        <li><strong>Facts</strong> — CPU, memory, disk, network config, status, uptime</li>
+        <li><strong>Inventory</strong> of all VMs and LXC containers, grouped by Proxmox node, status or type (qemu/lxc)</li>
+        <li><strong>Facts</strong>: VM config, status, resource usage</li>
+        <li><strong>Lifecycle</strong>: start, stop, shutdown, reboot</li>
+        <li><strong>Provisioning</strong>: create a VM from a template, create an LXC container</li>
+        <li><strong>Destroy</strong>: blocked unless <code class="inline">ALLOW_DESTRUCTIVE_PROVISIONING=true</code></li>
       </ul>
-
-      <p>Node identifiers follow the format <code class="inline">proxmox:&lt;node&gt;:&lt;vmid&gt;</code> (e.g. <code class="inline">proxmox:pve1:101</code>).</p>
-
-      <div class="docs-callout warn">
-        <p><strong>IAM note:</strong> The Proxmox API token must have at minimum <code class="inline">VM.PowerMgmt</code>, <code class="inline">VM.Audit</code>, and <code class="inline">VM.Allocate</code> privileges on the relevant resource pools.</p>
-      </div>
+      <p>Guest IDs follow the format <code class="inline">proxmox:&lt;node&gt;:&lt;vmid&gt;</code> (e.g. <code class="inline">proxmox:pve01:100</code>).</p>
     </div>
 
     <div class="docs-section" id="aws">
-      <h2>AWS EC2 Integration <span style="font-size:.72rem;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.35);color:#f59e0b;padding:.15rem .55rem;border-radius:100px;vertical-align:middle;font-weight:700;letter-spacing:.04em">v0.10+</span></h2>
-      <p>AWS integration discovers EC2 instances across one or more regions, manages their lifecycle, and provisions new instances — making cloud VMs first-class citizens alongside your on-prem fleet.</p>
+      <h2>AWS EC2 Integration</h2>
+      <p>Discover EC2 instances across regions, manage their lifecycle, and launch new instances. Requires an AWS account with EC2 access and IAM credentials (access key, instance profile, or assumed role).</p>
 
       <table class="docs-table">
-        <thead><tr><th>Variable</th><th>Description</th></tr></thead>
+        <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
-          <tr><td>AWS_ENABLED</td><td>true / false</td></tr>
-          <tr><td>AWS_ACCESS_KEY_ID</td><td>IAM access key ID</td></tr>
-          <tr><td>AWS_SECRET_ACCESS_KEY</td><td>IAM secret access key</td></tr>
-          <tr><td>AWS_DEFAULT_REGION</td><td>Default region (e.g. <code class="inline">us-east-1</code>)</td></tr>
-          <tr><td>AWS_REGIONS</td><td>JSON array of regions to discover (e.g. <code class="inline">["us-east-1","eu-west-1"]</code>)</td></tr>
-          <tr><td>AWS_PROFILE</td><td>AWS CLI profile name (alternative to access keys)</td></tr>
-          <tr><td>AWS_SESSION_TOKEN</td><td>STS session token for temporary credentials</td></tr>
+          <tr><td>AWS_ENABLED</td><td>false</td><td>Set to <code class="inline">true</code> to enable</td></tr>
+          <tr><td>AWS_ACCESS_KEY_ID</td><td>unset</td><td>Access key (or use an instance role)</td></tr>
+          <tr><td>AWS_SECRET_ACCESS_KEY</td><td>unset</td><td>Secret key (secret)</td></tr>
+          <tr><td>AWS_DEFAULT_REGION</td><td>us-east-1</td><td>Default region</td></tr>
+          <tr><td>AWS_REGIONS</td><td>unset</td><td>JSON array or comma-separated list of regions to query</td></tr>
+          <tr><td>AWS_SESSION_TOKEN</td><td>unset</td><td>Session token for temporary credentials (secret)</td></tr>
+          <tr><td>AWS_PROFILE</td><td>unset</td><td>AWS CLI profile name</td></tr>
+          <tr><td>AWS_ENDPOINT</td><td>unset</td><td>Override endpoint URL (for LocalStack etc.)</td></tr>
         </tbody>
       </table>
+      <p>Omit the credentials to use the AWS SDK default chain (environment, <code class="inline">~/.aws/credentials</code>, instance profile).</p>
 
       <h3>Required IAM Permissions</h3>
       <div class="docs-code">
         <pre>
-<span class="c-cmt"># Minimum IAM permissions required</span>
 ec2:DescribeInstances, DescribeRegions, DescribeInstanceTypes
 ec2:DescribeImages, DescribeVpcs, DescribeSubnets
 ec2:DescribeSecurityGroups, DescribeKeyPairs
@@ -513,234 +891,295 @@ ec2:RunInstances, StartInstances, StopInstances
 ec2:RebootInstances, TerminateInstances
 sts:GetCallerIdentity</pre>
       </div>
+      <p>Remove <code class="inline">ec2:TerminateInstances</code> to also enforce <code class="inline">ALLOW_DESTRUCTIVE_PROVISIONING=false</code> at the IAM level.</p>
 
       <h3>Capabilities</h3>
       <ul>
-        <li><strong>Inventory</strong> — discover EC2 instances across all configured regions; group by region, VPC, or tags</li>
-        <li><strong>Lifecycle</strong> — start, stop, reboot, terminate instances from the Manage tab</li>
-        <li><strong>Provisioning</strong> — launch new EC2 instances (AMI, instance type, VPC, subnet, security groups, key pair)</li>
-        <li><strong>Health check</strong> — validates credentials via <code class="inline">sts:GetCallerIdentity</code> on startup</li>
+        <li><strong>Inventory</strong> across all configured regions, grouped by region, VPC or tag</li>
+        <li><strong>Facts</strong>: instance type, AMI, state, IP, tags, launch time</li>
+        <li><strong>Lifecycle</strong>: start, stop, reboot</li>
+        <li><strong>Launch</strong> with AMI, instance type, subnet, security group and key pair</li>
+        <li><strong>Terminate</strong>: blocked unless <code class="inline">ALLOW_DESTRUCTIVE_PROVISIONING=true</code></li>
       </ul>
-
-      <p>Node identifiers follow the format <code class="inline">aws:&lt;region&gt;:&lt;instance-id&gt;</code> (e.g. <code class="inline">aws:us-east-1:i-0abc1234</code>).</p>
-
-      <div class="docs-callout tip">
-        <p><strong>Tip:</strong> If running Pabawi on an EC2 instance, you can omit <code class="inline">AWS_ACCESS_KEY_ID</code> and <code class="inline">AWS_SECRET_ACCESS_KEY</code> and attach an IAM instance profile instead — the default AWS credential chain is used.</p>
-      </div>
+      <p>A failure in one region does not block discovery in the others.</p>
     </div>
 
     <div class="docs-section" id="azure">
-      <h2>Azure Integration <span style="font-size:.72rem;background:rgba(0,120,212,.15);border:1px solid rgba(0,120,212,.35);color:#0078D4;padding:.15rem .55rem;border-radius:100px;vertical-align:middle;font-weight:700;letter-spacing:.04em">v1.1+</span></h2>
-      <p>Azure integration discovers Virtual Machines across resource groups, manages their lifecycle (start/stop/restart/deallocate), and provisions new instances.</p>
-
-      <h3>Authentication</h3>
-      <p>Three methods are supported via <code class="inline">DefaultAzureCredential</code>: Service Principal (recommended for production), Managed Identity (Azure-hosted Pabawi), or Azure CLI login (development).</p>
+      <h2>Azure Integration</h2>
+      <p>Discover Virtual Machines across resource groups, manage their lifecycle, and provision new instances. This is independent of the <code class="inline">ENTRA_ID_*</code> login settings.</p>
 
       <table class="docs-table">
-        <thead><tr><th>Variable</th><th>Description</th></tr></thead>
+        <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
-          <tr><td>AZURE_ENABLED</td><td>true / false</td></tr>
-          <tr><td>AZURE_SUBSCRIPTION_ID</td><td><strong>Required.</strong> Azure subscription ID</td></tr>
-          <tr><td>AZURE_TENANT_ID</td><td>Azure AD tenant ID (for Service Principal)</td></tr>
-          <tr><td>AZURE_CLIENT_ID</td><td>App registration client ID</td></tr>
-          <tr><td>AZURE_CLIENT_SECRET</td><td>Client secret value</td></tr>
-          <tr><td>AZURE_RESOURCE_GROUPS</td><td>Comma-separated resource groups to scope inventory (optional — all if omitted)</td></tr>
+          <tr><td>AZURE_ENABLED</td><td>false</td><td>Set to exactly <code class="inline">true</code> to enable</td></tr>
+          <tr><td>AZURE_SUBSCRIPTION_ID</td><td>required when enabled</td><td>Subscription to manage</td></tr>
+          <tr><td>AZURE_TENANT_ID</td><td>unset</td><td>Tenant ID for service-principal authentication</td></tr>
+          <tr><td>AZURE_CLIENT_ID</td><td>unset</td><td>Service-principal client ID</td></tr>
+          <tr><td>AZURE_CLIENT_SECRET</td><td>unset</td><td>Service-principal secret (secret)</td></tr>
+          <tr><td>AZURE_RESOURCE_GROUPS</td><td>unset</td><td>JSON array or comma-separated list; unset queries all resource groups</td></tr>
         </tbody>
       </table>
 
+      <h3>Authentication</h3>
+      <p>Service Principal (recommended for production), Managed Identity (Azure-hosted Pabawi), or Azure CLI login (<code class="inline">az login</code>, development), all through <code class="inline">DefaultAzureCredential</code>. When tenant, client ID and secret are all set, <code class="inline">ClientSecretCredential</code> is used directly.</p>
+
       <h3>Required Permissions</h3>
-      <p>Assign the built-in <strong>Virtual Machine Contributor</strong> role to the Service Principal or Managed Identity, scoped to the subscription or target resource groups.</p>
+      <p>Assign the built-in <strong>Virtual Machine Contributor</strong> role, scoped to the subscription or target resource groups, plus <code class="inline">Microsoft.Subscription/subscriptions/read</code> for health checks. A custom role can use the minimum set of <code class="inline">Microsoft.Compute/virtualMachines/*</code> (read, write, delete, start, powerOff, restart, deallocate, instanceView), network interface and public IP read, and resource group and location read actions. Remove the <code class="inline">deallocate/action</code> permission to also enforce <code class="inline">ALLOW_DESTRUCTIVE_PROVISIONING=false</code> at the Azure RBAC level.</p>
 
       <h3>Capabilities</h3>
       <ul>
-        <li><strong>Inventory</strong> — VMs across all configured resource groups (or entire subscription)</li>
-        <li><strong>Grouping</strong> — by location, resource group, or tags (Environment, Project, Team)</li>
-        <li><strong>Lifecycle</strong> — start, stop, restart VMs</li>
-        <li><strong>Provisioning</strong> — create new VMs with image, size, networking, and auth configuration</li>
-        <li><strong>Deallocate</strong> — release compute resources — blocked unless <code class="inline">ALLOW_DESTRUCTIVE_PROVISIONING=true</code></li>
-        <li><strong>Resource Discovery</strong> — browse locations, VM sizes, marketplace images, and resource groups</li>
+        <li><strong>Inventory</strong> across configured resource groups (or the entire subscription), grouped by location, resource group or tag (Environment, Project, Team, Application)</li>
+        <li><strong>Facts</strong>: VM size, OS, power state, IPs, tags, disks, provisioning state</li>
+        <li><strong>Lifecycle</strong>: start, stop, restart</li>
+        <li><strong>Provisioning</strong>: create VMs with image, size, networking and auth configuration</li>
+        <li><strong>Deallocate</strong>: blocked unless <code class="inline">ALLOW_DESTRUCTIVE_PROVISIONING=true</code></li>
+        <li><strong>Resource discovery</strong>: browse locations, VM sizes, marketplace images and resource groups</li>
       </ul>
-
-      <div class="docs-callout tip">
-        <p><strong>Tip:</strong> For Azure-hosted Pabawi, omit all credential env vars and assign a Managed Identity to the VM or App Service — <code class="inline">DefaultAzureCredential</code> picks it up automatically.</p>
-      </div>
     </div>
 
     <!-- ===== USING PABAWI ===== -->
+    <div class="docs-section" id="navigation">
+      <h2>Navigation</h2>
+      <p>All integrations that are enabled and connected are available from the same interface. The top navigation bar has these sections:</p>
+      <table class="docs-table">
+        <thead><tr><th>Section</th><th>What it shows</th></tr></thead>
+        <tbody>
+          <tr><td>Home</td><td>Integration status, aggregated Puppet run chart, system health</td></tr>
+          <tr><td>Inventory</td><td>All nodes from all enabled information sources</td></tr>
+          <tr><td>Executions</td><td>Full execution history with filtering</td></tr>
+          <tr><td>Manage</td><td>Provisioning (Proxmox/AWS/Azure), visible when a provisioning integration is enabled</td></tr>
+          <tr><td>Journal</td><td>Cross-node event timeline, visible when at least one journal source is enabled</td></tr>
+          <tr><td>Expert Mode toggle</td><td>Adds diagnostic detail to all pages</td></tr>
+        </tbody>
+      </table>
+    </div>
+
     <div class="docs-section" id="inventory">
       <h2>Inventory</h2>
-      <p>The Inventory page aggregates nodes from all enabled integrations. Each node shows its source integration (colour-coded), transport type, and connection address.</p>
+      <p>The Inventory page aggregates nodes from every enabled information source (Bolt, PuppetDB, Puppetserver, Ansible, SSH, Proxmox, AWS, Azure, Checkmk). Nodes that appear in multiple sources are linked and shown as one entry with a <strong>sources</strong> badge.</p>
       <ul>
-        <li><strong>Search</strong> — type to filter by node name (300ms debounce)</li>
-        <li><strong>Filter by integration</strong> — show nodes from a single source</li>
-        <li><strong>Virtual scrolling</strong> — handles thousands of nodes without performance issues</li>
-        <li><strong>Groups</strong> — Bolt inventory groups and Ansible groups are preserved and browsable</li>
-        <li><strong>Node detail</strong> — click any node to see facts, classes, recent reports, and execution history</li>
+        <li><strong>Search</strong> by node name; narrow further with the transport or source dropdown</li>
+        <li><strong>View modes</strong>: toggle between grid and list view</li>
+        <li><strong>Virtual scrolling</strong> handles inventories of 1000+ nodes without lag</li>
+        <li><strong>Color coding</strong>: each integration has its own color on badges and tabs (Bolt orange, PuppetDB purple, Puppetserver dark blue, Hiera dark red, Ansible green, SSH teal, Proxmox blue, AWS cyan, Azure azure blue)</li>
+        <li>Inventory is cached for 30 s by default (<code class="inline">CACHE_INVENTORY_TTL</code>); the API also accepts a PuppetDB PQL filter</li>
       </ul>
+    </div>
+
+    <div class="docs-section" id="node-detail">
+      <h2>Node Detail &amp; Facts</h2>
+      <p>Click any node to open its detail page. Sections are collapsible and depend on which integrations are enabled:</p>
+      <table class="docs-table">
+        <thead><tr><th>Section</th><th>Requires</th></tr></thead>
+        <tbody>
+          <tr><td>Node info</td><td>Any source</td></tr>
+          <tr><td>Facts</td><td>Bolt, PuppetDB, or Puppetserver</td></tr>
+          <tr><td>Hiera data</td><td>Hiera</td></tr>
+          <tr><td>PuppetDB reports</td><td>PuppetDB</td></tr>
+          <tr><td>Run Puppet / Run task / Install package</td><td>Bolt</td></tr>
+          <tr><td>Execute command</td><td>Bolt, Ansible or SSH</td></tr>
+          <tr><td>Execution history</td><td>Always</td></tr>
+        </tbody>
+      </table>
+      <p>To gather facts, open the <strong>Facts</strong> section and click <strong>Gather Facts</strong>. Facts from multiple sources appear in separate tabs labeled with their source color. They are cached per node (default 5 minutes); click again to force a refresh.</p>
     </div>
 
     <div class="docs-section" id="execution">
       <h2>Command Execution</h2>
-      <p>Select one or more target nodes, choose an integration (Bolt, Ansible, or SSH), enter your command or select a task, and execute. Output streams in real-time via SSE.</p>
-      <h3>Command Whitelist</h3>
-      <p>When <code class="inline">COMMAND_WHITELIST_ENABLED=true</code>, only commands matching the whitelist may be executed. The whitelist supports exact matches and glob patterns:</p>
-      <div class="docs-code">
-        <pre>
-<span class="c-key">COMMAND_WHITELIST</span>=<span class="c-val">uptime,hostname,df -h,free -m,systemctl status *,ps aux</span></pre>
-      </div>
-      <h3>Execution Queue</h3>
-      <p>Executions are queued and limited to <code class="inline">CONCURRENT_EXECUTION_LIMIT</code> parallel operations to prevent resource exhaustion. Queue status is visible in the UI.</p>
+      <p>Open the <strong>Execute Command</strong> section on a node, type a command (e.g. <code class="inline">uptime</code>), select the execution tool if several are available, and click <strong>Execute</strong>. Output streams live via Server-Sent Events; results show stdout, stderr, exit code and duration.</p>
+      <ul>
+        <li><strong>Whitelist</strong>: commands are validated against <a href="#whitelist-config">the whitelist</a>. Rejected commands show <code class="inline">Command not in whitelist</code></li>
+        <li><strong>SSH</strong>: runs directly on the target without Bolt, using the <code class="inline">SSH_*</code> configuration</li>
+        <li><strong>Ansible</strong>: runs ad-hoc module calls (the <code class="inline">shell</code> module by default) against the configured inventory; playbooks run from the Run Playbook section</li>
+        <li><strong>Queue</strong>: executions are limited to <code class="inline">CONCURRENT_EXECUTION_LIMIT</code> parallel operations, up to <code class="inline">MAX_QUEUE_SIZE</code> queued</li>
+        <li><strong>Streaming</strong>: auto-scroll follows new output; click the output window to pause it. If streaming drops, completed output is preserved</li>
+      </ul>
+      <p>Batch execution across multiple nodes or groups, re-execution, and cancellation are available from the Executions page and the API. Cancelling after dispatch records the request but does not guarantee the provider terminates the work.</p>
+    </div>
+
+    <div class="docs-section" id="tasks">
+      <h2>Bolt Tasks &amp; Puppet Runs</h2>
+
+      <h3>Running tasks</h3>
+      <p>Open <strong>Run Task</strong>, browse or search tasks grouped by module, fill in parameters (required fields are marked <code class="inline">*</code>; types: string, integer, boolean, array and hash as JSON) and click <strong>Execute Task</strong>. Useful tasks include <code class="inline">package</code>, <code class="inline">service</code>, <code class="inline">psick::puppet_agent</code>, <code class="inline">tp::install</code> and <code class="inline">tp::test</code>.</p>
+
+      <h3>Running Puppet</h3>
+      <p>The <strong>Run Puppet</strong> section runs <code class="inline">puppet agent</code> on the node via Bolt:</p>
+      <table class="docs-table">
+        <thead><tr><th>Option</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td>Tags</td><td>Comma-separated Puppet tags to apply. Empty = all tags</td></tr>
+          <tr><td>Environment</td><td>Override the Puppet environment. Empty = node default</td></tr>
+          <tr><td>Noop</td><td>Dry run: shows what would change, applies nothing</td></tr>
+          <tr><td>No-noop</td><td>Force changes even if the node is in noop mode</td></tr>
+          <tr><td>Debug</td><td>Verbose Puppet output</td></tr>
+        </tbody>
+      </table>
+      <p>Results show a changed/failed/skipped/total summary and the full agent output. <strong>Always test in noop mode first.</strong></p>
+
+      <h3>Puppet reports (PuppetDB)</h3>
+      <p>The <strong>Reports</strong> tab shows run history, filterable by time period (24h / 7d / 30d / all), status (changed / unchanged / failed) and environment. Click a report for resource changes, timeline and dependency graph.</p>
+
+      <h3>Installing packages</h3>
+      <p>The <strong>Install Package</strong> section is a shortcut for the configured package task (<code class="inline">package</code> or <code class="inline">tp::install</code>): package name, optional version, ensure (<code class="inline">present</code> / <code class="inline">absent</code> / <code class="inline">latest</code>), and optional JSON settings. It supports Bolt and Ansible.</p>
     </div>
 
     <div class="docs-section" id="lifecycle">
-      <h2>VM Lifecycle Management</h2>
-      <p>For Proxmox, AWS, and Azure nodes, the node detail page includes a <strong>Manage tab</strong> with lifecycle controls. Available actions depend on the current resource state:</p>
+      <h2>Provisioning &amp; Lifecycle</h2>
+      <p>The <strong>Manage</strong> tab appears when at least one provisioning integration (Proxmox, AWS or Azure) is enabled.</p>
 
       <table class="docs-table">
-        <thead><tr><th>State</th><th>Available Actions</th></tr></thead>
+        <thead><tr><th>Provider</th><th>Actions</th></tr></thead>
         <tbody>
-          <tr><td>stopped</td><td>Start, Destroy/Terminate</td></tr>
-          <tr><td>running</td><td>Stop, Shutdown, Reboot, Suspend (Proxmox VMs), Destroy/Terminate</td></tr>
-          <tr><td>suspended / deallocated</td><td>Resume/Start, Destroy/Terminate</td></tr>
+          <tr><td>Proxmox</td><td>Start, Stop (ACPI shutdown), Shutdown (force stop), Reboot, Create VM, Create LXC, Destroy</td></tr>
+          <tr><td>AWS</td><td>Start, Stop, Reboot, Launch, Terminate</td></tr>
+          <tr><td>Azure</td><td>Start, Stop (OS-level shutdown, billing continues), Restart, Create VM, Deallocate</td></tr>
         </tbody>
       </table>
 
       <ul>
-        <li>Destructive actions (Destroy, Terminate, Deallocate) require an explicit confirmation dialog</li>
-        <li>Destructive actions are blocked unless <code class="inline">ALLOW_DESTRUCTIVE_PROVISIONING=true</code> is set</li>
-        <li>Each action requires the corresponding RBAC permission (e.g. <code class="inline">proxmox:lifecycle:start</code>)</li>
-        <li>All lifecycle actions are recorded in the Node Journal and Execution History</li>
-        <li>Real-time status updates are shown during the operation</li>
+        <li>Destroy, Terminate and Deallocate are <strong>blocked unless <code class="inline">ALLOW_DESTRUCTIVE_PROVISIONING=true</code></strong> and return <code class="inline">403 DESTRUCTIVE_ACTION_DISABLED</code> otherwise</li>
+        <li>Each action requires the matching RBAC permission (e.g. <code class="inline">proxmox/lifecycle</code>, <code class="inline">aws/destroy</code>) plus the provider's read permission</li>
+        <li>Provider-agnostic lifecycle endpoints under <code class="inline">/api/inventory/:id</code> resolve the provider from the node ID prefix (<code class="inline">proxmox:</code>, <code class="inline">aws:</code>, <code class="inline">azure:</code>) and also accept <a href="#auth-config"><code class="inline">PABAWI_LIFECYCLE_TOKEN</code></a></li>
       </ul>
     </div>
 
     <div class="docs-section" id="history">
       <h2>Execution History</h2>
-      <p>Every command, task, and package operation is stored in the SQLite database. The History page shows all runs with:</p>
+      <p>The <strong>Executions</strong> page shows all operations performed through Pabawi. Filter by date range (today / 7d / 30d / custom), status, target node, or free text on the action.</p>
       <ul>
-        <li>Timestamp, duration, target nodes, integration used</li>
-        <li>Full command/task name and parameters</li>
-        <li>Per-node success/failure status with output</li>
-        <li>One-click <strong>re-run</strong> — replay any historical execution instantly</li>
+        <li><strong>Success</strong>: completed without error; <strong>Failed</strong>: returned an error; <strong>Running</strong>: currently executing; <strong>Partial</strong>: some nodes succeeded, some failed</li>
+        <li>Click any row for full output and parameters (in Expert Mode also the raw CLI command and request ID)</li>
+        <li>Re-run any historical execution, or cancel a running one, subject to the stored tool's execute permission</li>
+        <li>Execution output is shared with all holders of <code class="inline">executions/read</code>, whoever started the run</li>
       </ul>
     </div>
 
     <div class="docs-section" id="node-journal">
-      <h2>Node Journal <span style="font-size:.72rem;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);color:var(--green);padding:.15rem .55rem;border-radius:100px;vertical-align:middle;font-weight:700;letter-spacing:.04em">v0.9+</span></h2>
-      <p>Every node has a personal journal — a chronological timeline of every action, lifecycle event, and operation that has touched it. Access it from the node detail page.</p>
+      <h2>Journal</h2>
+      <p>The <strong>Journal</strong> page shows a cross-node event timeline aggregated from all enabled sources: PuppetDB reports, Proxmox tasks, AWS and Azure state changes, Checkmk state changes and execution history. Each node also has its own journal, and manual notes can be added.</p>
       <ul>
-        <li>Records command executions, task runs, package operations, and VM lifecycle actions</li>
-        <li>Timestamps, actor (which user), integration used, and outcome per entry</li>
-        <li>Persisted in SQLite — survives restarts, gives you long-term per-node history</li>
-        <li>Complements Execution History (which is fleet-wide) with a node-centric view</li>
+        <li><strong>Nodes / Groups</strong>: pick specific nodes or inventory groups</li>
+        <li><strong>Event type</strong>, <strong>Source</strong>, and <strong>Date range</strong> filters</li>
+        <li>Consecutive similar entries (same node and event type) are grouped; click <strong>+N more</strong> to expand</li>
+        <li>Node IDs are clickable and open the node detail page</li>
       </ul>
     </div>
 
     <div class="docs-section" id="rbac">
       <h2>RBAC &amp; Permissions</h2>
-      <p>Pabawi includes a full role-based access control system when <code class="inline">AUTH_ENABLED=true</code>:</p>
-      <ul>
-        <li><strong>Users</strong> — individual accounts with JWT authentication</li>
-        <li><strong>Roles</strong> — named sets of permissions (e.g. <em>Administrator</em>, <em>Operator</em>, <em>Viewer</em>)</li>
-        <li><strong>Groups</strong> — users grouped for easier role assignment</li>
-        <li><strong>Permissions</strong> — granular format: <code class="inline">&lt;integration&gt;:&lt;category&gt;:&lt;action&gt;</code></li>
-      </ul>
+      <p>Pabawi uses role-based access control on authenticated API routes. Users are assigned roles, roles contain permissions, and permissions gate specific actions. Role, group and permission changes take effect on the next authorization check without requiring logout.</p>
 
-      <h3>Built-in Roles</h3>
+      <h3>Authentication methods</h3>
+      <ul>
+        <li><strong>Local</strong>: username/password, always available</li>
+        <li><strong>Azure Entra ID SSO</strong>: optional, with group-to-role mapping</li>
+        <li><strong>LDAP</strong>: optional, with group-to-role mapping and no default role</li>
+      </ul>
+      <p>All methods issue Pabawi JWTs; permissions depend on the user's roles regardless of origin. Password changes, deactivation and session revocation invalidate all previously issued tokens.</p>
+
+      <h3>Permission format</h3>
+      <p>Permissions are database records with a <code class="inline">resource</code> and an <code class="inline">action</code>, written <code class="inline">&lt;resource&gt;/&lt;action&gt;</code> (e.g. <code class="inline">proxmox/provision</code>, <code class="inline">proxmox/lifecycle</code>, <code class="inline">proxmox/destroy</code>). Wildcard strings are not supported. Assign permission IDs to roles through the API.</p>
+
+      <h3>Built-in roles</h3>
       <table class="docs-table">
-        <thead><tr><th>Role</th><th>Access Level</th></tr></thead>
+        <thead><tr><th>Role</th><th>Access level</th></tr></thead>
         <tbody>
-          <tr><td>Administrator</td><td>Full access (<code class="inline">*:*:*</code>)</td></tr>
-          <tr><td>Operator</td><td>Read + execute + lifecycle (no destroy, no config)</td></tr>
-          <tr><td>Viewer</td><td>Read-only access to all integrations</td></tr>
+          <tr><td>Administrator</td><td>Explicit assignment of all permissions; active <code class="inline">is_admin</code> users also pass all checks</td></tr>
+          <tr><td>Operator</td><td>Viewer permissions plus <code class="inline">ansible/execute</code>, <code class="inline">bolt/execute</code>, <code class="inline">ssh/execute</code> and <code class="inline">proxmox|aws|azure/lifecycle</code>. Cannot destroy or configure</td></tr>
+          <tr><td>Viewer</td><td>Read-only: <code class="inline">ansible|bolt|puppetdb|puppetserver|hiera|ssh|proxmox|aws|azure/read</code>, <code class="inline">journal/read</code>, <code class="inline">executions/read</code>, <code class="inline">provisioning/read</code>, <code class="inline">integration_config/read</code></td></tr>
         </tbody>
       </table>
 
-      <h3>Permission Examples</h3>
+      <h3>Permission reference</h3>
       <table class="docs-table">
         <thead><tr><th>Permission</th><th>Grants</th></tr></thead>
         <tbody>
-          <tr><td><code class="inline">proxmox:provision:create_vm</code></td><td>Create VMs in Proxmox</td></tr>
-          <tr><td><code class="inline">proxmox:lifecycle:start</code></td><td>Start Proxmox VMs/containers</td></tr>
-          <tr><td><code class="inline">aws:lifecycle:*</code></td><td>All lifecycle actions on AWS</td></tr>
-          <tr><td><code class="inline">bolt/execute</code></td><td>Execute Bolt tasks and commands</td></tr>
-          <tr><td><code class="inline">ssh/execute</code></td><td>Execute SSH commands</td></tr>
-          <tr><td><code class="inline">*:inventory:read</code></td><td>View node inventory from all sources</td></tr>
+          <tr><td><code class="inline">&lt;provider&gt;/read</code></td><td>Read provider inventory and discovery data (also required for provider mutations)</td></tr>
+          <tr><td><code class="inline">&lt;provider&gt;/provision</code></td><td>Create provider resources</td></tr>
+          <tr><td><code class="inline">&lt;provider&gt;/lifecycle</code></td><td>Start, stop, reboot and other non-destructive operations</td></tr>
+          <tr><td><code class="inline">&lt;provider&gt;/destroy</code></td><td>Destruction, AWS termination, Azure deallocation (also needs <code class="inline">ALLOW_DESTRUCTIVE_PROVISIONING</code>)</td></tr>
+          <tr><td><code class="inline">&lt;tool&gt;/execute</code></td><td>Run commands, Puppet runs and batches with that tool (bolt, ansible, ssh)</td></tr>
+          <tr><td><code class="inline">executions/read</code></td><td>List executions, read detail, stored output and the SSE stream</td></tr>
+          <tr><td><code class="inline">puppetserver/write</code>, <code class="inline">puppetserver/admin</code></td><td>Deploy an environment; flush the environment cache (Administrator only by default)</td></tr>
+          <tr><td><code class="inline">hiera/admin</code></td><td>Reload the Hiera control repository</td></tr>
+          <tr><td><code class="inline">checkmk/read</code>, <code class="inline">checkmk/write</code></td><td>Monitoring views; acknowledge and downtime</td></tr>
+          <tr><td><code class="inline">console/access</code>, <code class="inline">console/admin</code></td><td>Use the console; manage other users' sessions</td></tr>
+          <tr><td><code class="inline">rbac/admin</code></td><td>Entitlement administration: roles, role permissions, group and user role assignments, admin status, LDAP mappings</td></tr>
         </tbody>
       </table>
+      <p>Aggregated inventory and facts include only the sources for which the caller holds <code class="inline">&lt;source&gt;/read</code>.</p>
 
-      <h3>UI Visibility</h3>
-      <p>Pabawi hides UI elements the current user lacks permission for — the Manage tab, Provision tab, Start/Stop/Destroy buttons, and Setup menu are all gated by the corresponding permissions.</p>
-
-      <p>The default admin account is created on first start using <code class="inline">DEFAULT_ADMIN_USERNAME</code> and <code class="inline">DEFAULT_ADMIN_PASSWORD</code>. Change the password immediately after first login.</p>
-
-      <div class="docs-callout">
-        <p><strong>Note:</strong> Destructive actions (Destroy, Terminate, Deallocate) additionally require <code class="inline">ALLOW_DESTRUCTIVE_PROVISIONING=true</code> in <code class="inline">.env</code> — the permission alone is not sufficient.</p>
+      <div class="docs-callout warn">
+        <p><strong>rbac/admin is full delegation authority.</strong> Holders can grant permissions they do not hold, including Administrator and <code class="inline">rbac/admin</code> itself. Treat it as an explicit approval of full privilege delegation.</p>
       </div>
+
+      <h3>UI visibility</h3>
+      <p>The frontend loads the caller's grants from <code class="inline">GET /api/auth/permissions</code> after login and hides or disables controls the user lacks permission for (Provision navigation, lifecycle actions, re-execute and cancel, and so on). The backend enforces permissions independently of UI visibility.</p>
+
+      <h3>Managing users and roles</h3>
+      <div class="docs-code">
+        <pre>
+<span class="c-prompt">$ </span><span class="c-cmd">curl -X POST http://localhost:3000/api/roles \</span>
+    -H "Authorization: Bearer $ADMIN_TOKEN" -H "Content-Type: application/json" \
+    -d '{"name": "vm-operator", "description": "Create and manage VMs"}'
+<span class="c-prompt">$ </span><span class="c-cmd">curl -X POST "http://localhost:3000/api/roles/&lt;role-id&gt;/permissions/&lt;permission-id&gt;" \</span>
+    -H "Authorization: Bearer $ADMIN_TOKEN"
+<span class="c-prompt">$ </span><span class="c-cmd">curl -X POST "http://localhost:3000/api/users/&lt;user-id&gt;/roles/&lt;role-id&gt;" \</span>
+    -H "Authorization: Bearer $ADMIN_TOKEN"</pre>
+      </div>
+      <p>A Proxmox VM operator needs <code class="inline">proxmox/read</code>, <code class="inline">proxmox/provision</code> and <code class="inline">proxmox/lifecycle</code>, plus <code class="inline">provisioning/read</code> for the provisioning page. Add <code class="inline">proxmox/destroy</code> to allow destruction.</p>
+
+      <h3>MCP service user</h3>
+      <p>When <code class="inline">MCP_ENABLED=true</code>, Pabawi provisions an <code class="inline">mcp-service</code> user with an <code class="inline">MCP Service</code> role holding all <code class="inline">read</code> permissions. Adjust that role in Role Management to change what static-token MCP clients can see.</p>
     </div>
 
     <div class="docs-section" id="status-dashboard">
-      <h2>Integration Status Dashboard <span style="font-size:.72rem;background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.3);color:var(--brand-light);padding:.15rem .55rem;border-radius:100px;vertical-align:middle;font-weight:700;letter-spacing:.04em">v1.0</span></h2>
-      <p>The Integration Status Dashboard gives you a real-time health view of every configured integration. Access it from the main navigation under <strong>Settings → Integrations</strong>.</p>
+      <h2>Integration Status</h2>
+      <p>The Home page shows the health of every configured integration. The same data is available from <code class="inline">GET /api/integrations/status</code> (append <code class="inline">?refresh=true</code> to bypass the cache) and via the <code class="inline">integrations_list</code> MCP tool.</p>
       <ul>
-        <li>Shows enabled/disabled status and connection health for each integration</li>
-        <li><strong>Test Connection</strong> buttons for Proxmox and AWS — trigger an on-demand health check</li>
-        <li>Displays last-checked timestamp and error details if a connection fails</li>
-        <li>Read-only — configuration is managed via <code class="inline">.env</code>, not the UI</li>
-        <li>Append <code class="inline">?refresh=true</code> to the API health endpoint to force a fresh check bypassing cache</li>
+        <li><code class="inline">IntegrationManager</code> runs health checks every five minutes, retries failed integrations after one minute, and caches health for ten minutes</li>
+        <li>Failed initialization of one integration is logged and does not affect the others</li>
+        <li>Configuration is read from the environment at startup, so restart after editing <code class="inline">.env</code> and check the status page to confirm every integration connected</li>
       </ul>
-      <div class="docs-callout tip">
-        <p><strong>Tip:</strong> Use the Status Dashboard after editing your <code class="inline">.env</code> and restarting to quickly confirm all integrations connected successfully before handing the system to the team.</p>
-      </div>
-    </div>
-
-    <div class="docs-section" id="setup-wizards">
-      <h2>Setup Wizards &amp; .env Snippets <span style="font-size:.72rem;background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.3);color:var(--brand-light);padding:.15rem .55rem;border-radius:100px;vertical-align:middle;font-weight:700;letter-spacing:.04em">v1.0</span></h2>
-      <p>Each integration has an in-browser setup wizard that guides you through configuration step by step and generates a ready-to-paste <code class="inline">.env</code> snippet.</p>
-
-      <h3>How it works</h3>
-      <ol style="padding-left:1.5rem;color:var(--text-muted);font-size:.95rem;line-height:2;margin-bottom:1rem">
-        <li>Navigate to <strong>Settings → Setup Guides</strong> and choose an integration</li>
-        <li>Fill in the form fields (host, credentials, paths, options)</li>
-        <li>The wizard generates the corresponding <code class="inline">.env</code> variable block</li>
-        <li>Click <strong>Copy to clipboard</strong> and paste into your <code class="inline">backend/.env</code></li>
-        <li>Restart Pabawi — the integration activates immediately</li>
-      </ol>
-
-      <div class="docs-callout">
-        <p><strong>Security note:</strong> Sensitive values (passwords, tokens, secret keys) are masked in the generated snippet preview. The snippet is never stored in the database — it exists only in your browser session until you copy it.</p>
-      </div>
-
-      <h3>Why .env only?</h3>
-      <p>From v1.0 onward, <code class="inline">backend/.env</code> is the single source of truth for all integration configuration. Previous versions allowed database-stored config overrides; this has been removed to simplify the mental model — what's in <code class="inline">.env</code> is exactly what runs.</p>
     </div>
 
     <div class="docs-section" id="expert-mode">
       <h2>Expert Mode</h2>
-      <p>Toggle Expert Mode from the navigation bar to reveal:</p>
+      <p>Expert Mode adds technical detail everywhere. Toggle it in the navigation bar. When enabled, every execution result includes:</p>
       <ul>
-        <li>Full CLI command lines for every Bolt/Ansible/SSH operation</li>
-        <li>Raw API responses and timing information</li>
-        <li>Frontend debug logging in the browser console</li>
-        <li>Extended node detail data</li>
+        <li>The exact CLI command executed (Bolt, Ansible, etc.)</li>
+        <li>Full error stack traces and a request ID for log correlation</li>
+        <li>Raw API output from integrations</li>
+        <li>Performance metrics (memory, CPU, cache stats) and the frontend/backend log timeline</li>
       </ul>
-      <p>Expert Mode is per-session and does not require a page reload. Invaluable for debugging integration issues or verifying exactly what command is being run.</p>
+      <div class="docs-code">
+        <pre>
+<span class="c-prompt">$ </span><span class="c-cmd">journalctl -u pabawi | grep "req-abc123-def456"</span></pre>
+      </div>
+      <p>State persists in browser localStorage and is per-browser, not per-user. API clients can send <code class="inline">X-Expert-Mode: true</code>.</p>
+
+      <div class="docs-callout warn">
+        <p><strong>Security:</strong> Expert Mode exposes internal paths and stack traces. Only enable it for trusted users in production.</p>
+      </div>
     </div>
 
     <!-- ===== API ===== -->
     <div class="docs-section" id="api">
       <h2>API Reference</h2>
-      <p>Pabawi exposes a REST API at <code class="inline">/api/v1/</code>. All endpoints require a Bearer token when <code class="inline">AUTH_ENABLED=true</code>.</p>
+      <p>Base URL: <code class="inline">http://&lt;host&gt;:&lt;port&gt;</code> (default <code class="inline">http://localhost:3000</code>). Most endpoints return JSON; streaming endpoints return SSE. Infrastructure endpoints require <code class="inline">Authorization: Bearer &lt;token&gt;</code> and the relevant RBAC permissions. A full <a href="https://github.com/example42/pabawi/blob/main/docs/openapi.yaml" target="_blank" rel="noopener">OpenAPI contract</a> covers the REST subset.</p>
+
+      <p>Public endpoints: <code class="inline">GET /api/health</code>, <code class="inline">GET /api/setup/status</code>, <code class="inline">GET /api/auth/providers</code>, and the login, registration and refresh exchanges. Initial setup requires the <code class="inline">X-Pabawi-Bootstrap-Token</code> header.</p>
 
       <h3>Authentication</h3>
       <div class="docs-code">
         <pre>
-<span class="c-cmt"># Login and get a token</span>
-<span class="c-prompt">POST </span><span class="c-cmd">/api/v1/auth/login</span>
+<span class="c-cmt"># Login: returns token, refreshToken and user</span>
+<span class="c-prompt">POST </span><span class="c-cmd">/api/auth/login</span>
 <span class="c-cmt">Body: { "username": "admin", "password": "..." }</span>
 
 <span class="c-cmt"># Use the token in subsequent requests</span>
-<span class="c-prompt">GET  </span><span class="c-cmd">/api/v1/inventory</span>
+<span class="c-prompt">GET  </span><span class="c-cmd">/api/inventory</span>
 <span class="c-cmt">Header: Authorization: Bearer &lt;token&gt;</span></pre>
       </div>
 
@@ -748,26 +1187,53 @@ sts:GetCallerIdentity</pre>
       <table class="docs-table">
         <thead><tr><th>Method + Path</th><th>Description</th></tr></thead>
         <tbody>
-          <tr><td>GET /api/v1/inventory</td><td>List all nodes from all enabled integrations</td></tr>
-          <tr><td>GET /api/v1/inventory/:node</td><td>Get details and facts for a single node</td></tr>
-          <tr><td>POST /api/v1/execute/command</td><td>Run a command on target nodes</td></tr>
-          <tr><td>POST /api/v1/execute/task</td><td>Run a Bolt task on target nodes</td></tr>
-          <tr><td>GET /api/v1/executions</td><td>List execution history</td></tr>
-          <tr><td>GET /api/v1/executions/:id</td><td>Get a specific execution result</td></tr>
-          <tr><td>GET /api/v1/stream/:id</td><td>SSE stream for live execution output</td></tr>
-          <tr><td>GET /api/v1/reports</td><td>List Puppet run reports (PuppetDB required)</td></tr>
-          <tr><td>GET /api/v1/hiera/lookup</td><td>Resolve a Hiera key for a node</td></tr>
-          <tr><td>GET /api/v1/health</td><td>Integration health status</td></tr>
-          <tr><td>GET /api/v1/users</td><td>List users (admin only)</td></tr>
-          <tr><td>POST /api/v1/users</td><td>Create a user (admin only)</td></tr>
+          <tr><td>POST /api/auth/login, /refresh, /logout</td><td>Local login, token rotation, logout (also <code class="inline">/api/auth/ldap/login</code> and <code class="inline">/api/auth/entra-id/*</code>)</td></tr>
+          <tr><td>GET /api/auth/permissions</td><td>The caller's effective grants</td></tr>
+          <tr><td>GET /api/health</td><td>Health check</td></tr>
+          <tr><td>GET /api/integrations/status</td><td>Health status of all plugins (<code class="inline">?refresh=true</code> bypasses cache)</td></tr>
+          <tr><td>GET /api/inventory</td><td>All nodes from all enabled sources, linked (<code class="inline">sources</code>, <code class="inline">pql</code>, <code class="inline">sortBy</code>, <code class="inline">sortOrder</code>)</td></tr>
+          <tr><td>GET /api/inventory/:id</td><td>Node details</td></tr>
+          <tr><td>GET /api/inventory/:id/lifecycle-actions</td><td>Lifecycle actions the node's provider advertises</td></tr>
+          <tr><td>POST /api/inventory/:id/action</td><td>Execute a lifecycle action</td></tr>
+          <tr><td>DELETE /api/inventory/:id</td><td>Destroy the node</td></tr>
+          <tr><td>POST /api/nodes/:id/facts</td><td>Gather facts from all enabled sources</td></tr>
+          <tr><td>POST /api/nodes/:id/command</td><td>Execute a shell command on a node</td></tr>
+          <tr><td>GET /api/tasks, /api/tasks/by-module</td><td>List available Bolt tasks</td></tr>
+          <tr><td>POST /api/nodes/:id/task</td><td>Execute a Bolt task on a node</td></tr>
+          <tr><td>POST /api/nodes/:id/puppet-run, /api/puppet-run</td><td>Run <code class="inline">puppet agent</code> on one or several nodes</td></tr>
+          <tr><td>GET /api/puppet/nodes/:id/history, /api/puppet/history</td><td>Puppet run history (<code class="inline">days</code> 1-365, default 7)</td></tr>
+          <tr><td>GET /api/packages/package-tasks, POST /api/packages/:id/install-package</td><td>Package tasks and installation</td></tr>
+          <tr><td>GET /api/playbooks, POST /api/nodes/:id/playbook</td><td>List and run Ansible playbooks</td></tr>
+          <tr><td>GET /api/executions, /api/executions/:id, /:id/output</td><td>Execution history, details, full output</td></tr>
+          <tr><td>POST /api/executions/:id/stream-ticket, GET /:id/stream</td><td>Single-use ticket, then SSE stream of live output</td></tr>
+          <tr><td>POST /api/executions/:id/re-execute, /cancel</td><td>Re-run or cancel an execution</td></tr>
+          <tr><td>POST /api/executions/batch, GET /batch/:batchId, POST /batch/:batchId/cancel</td><td>Batch execution across nodes or groups</td></tr>
+          <tr><td>GET /api/executions/queue/status</td><td>Execution queue status</td></tr>
+          <tr><td>GET /api/integrations/hiera/keys/search, /nodes/:nodeId/keys/:key</td><td>Search Hiera keys; resolve a key for a node (plus analysis and reload endpoints)</td></tr>
+          <tr><td>GET /api/integrations/puppetdb/nodes, /reports, /nodes/:certname/catalog</td><td>PuppetDB nodes, reports, catalogs, resources, events</td></tr>
+          <tr><td>GET /api/integrations/puppetserver/nodes, /environments, /metrics</td><td>Puppetserver nodes, catalogs (compile and compare), environments (deploy, flush cache), status and metrics</td></tr>
+          <tr><td>/api/integrations/proxmox/*, /aws/*, /azure/*</td><td>Provisioning, lifecycle and discovery per provider</td></tr>
+          <tr><td>GET /api/nodes/:nodeId/services, /monitoring-events</td><td>Checkmk live service status and state-change events</td></tr>
+          <tr><td>POST /api/console/sessions</td><td>Open a VNC or terminal console session (WebSocket relay at <code class="inline">/ws/console/vnc</code> and <code class="inline">/ws/console/terminal</code>)</td></tr>
+          <tr><td>GET /api/journal/:nodeId, /api/journal/search, POST /api/journal/:nodeId/notes</td><td>Journal entries, search and manual notes (plus SSE streams)</td></tr>
+          <tr><td>/api/users, /api/roles, /api/permissions, /api/groups</td><td>RBAC management</td></tr>
+          <tr><td>GET /api/auth/ldap/groups, /mappings, POST /api/auth/ldap/test</td><td>LDAP administration (requires <code class="inline">rbac:admin</code>)</td></tr>
+          <tr><td>POST /mcp</td><td>MCP Streamable HTTP endpoint</td></tr>
         </tbody>
       </table>
+
+      <h3>Errors and common parameters</h3>
+      <div class="docs-code">
+        <pre>
+{ "error": { "code": "ERROR_CODE", "message": "Human-readable message", "details": "..." } }</pre>
+      </div>
+      <p>Common codes: <code class="inline">COMMAND_NOT_WHITELISTED</code>, <code class="inline">INTEGRATION_NOT_AVAILABLE</code>, <code class="inline">NODE_NOT_FOUND</code>, <code class="inline">VALIDATION_ERROR</code>, <code class="inline">DESTRUCTIVE_ACTION_DISABLED</code>, <code class="inline">UNAUTHORIZED</code>. List endpoints accept <code class="inline">limit</code>, <code class="inline">offset</code>, <code class="inline">page</code>, <code class="inline">pageSize</code> and <code class="inline">status</code>.</p>
     </div>
 
     <!-- ===== MCP SERVER ===== -->
     <div class="docs-section" id="mcp">
-      <h2>MCP Server <span style="font-size:.72rem;background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.3);color:var(--brand-light);padding:.15rem .55rem;border-radius:100px;vertical-align:middle;font-weight:700;letter-spacing:.04em">v1.1+</span></h2>
-      <p>Pabawi includes an embedded <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener">Model Context Protocol</a> (MCP) server that exposes read-only infrastructure tools over Streamable HTTP. This lets AI assistants (Claude Desktop, Kiro, Cursor, Gemini CLI, Codex CLI) query your infrastructure data directly.</p>
+      <h2>MCP Server</h2>
+      <p>Pabawi includes an embedded <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener">Model Context Protocol</a> (MCP) server that exposes read-only (by default) infrastructure tools over Streamable HTTP. This lets AI assistants (Claude Desktop, Claude Code, Kiro, Cursor, Gemini CLI, OpenAI Codex CLI) query your infrastructure data directly.</p>
 
       <h3>Enabling</h3>
       <div class="docs-code">
@@ -775,10 +1241,9 @@ sts:GetCallerIdentity</pre>
 <span class="c-key">MCP_ENABLED</span>=<span class="c-val">true</span>
 <span class="c-key">MCP_AUTH_TOKEN</span>=<span class="c-val">your-secure-random-token</span>  <span class="c-cmt"># openssl rand -hex 32</span></pre>
       </div>
-      <p>The MCP endpoint is available at <code class="inline">POST http://&lt;host&gt;:&lt;port&gt;/mcp</code>. Authentication uses either the static <code class="inline">MCP_AUTH_TOKEN</code> or a valid JWT from <code class="inline">POST /api/auth/login</code>.</p>
+      <p>The endpoint is <code class="inline">POST http://&lt;host&gt;:&lt;port&gt;/mcp</code>, on the same port as the rest of the API. All requests need bearer authentication: either the static <code class="inline">MCP_AUTH_TOKEN</code> (does not expire, scoped to <code class="inline">/mcp</code> only, acts as the <code class="inline">mcp-service</code> user) or an access JWT from <code class="inline">POST /api/auth/login</code> (acts with the caller's own permissions; refresh JWTs are rejected).</p>
 
       <h3>Client Configuration</h3>
-      <p>Add to your MCP client config (Claude Desktop, Kiro, Cursor, etc.):</p>
       <div class="docs-code">
         <div class="code-header" style="display:flex;justify-content:space-between;padding:.5rem 1rem;background:rgba(31,41,55,.6);border-bottom:1px solid var(--border);">
           <span class="code-lang">json</span><button class="copy-btn">Copy</button>
@@ -795,24 +1260,47 @@ sts:GetCallerIdentity</pre>
   }
 }</pre>
       </div>
+      <p>This format works for Claude Desktop, Kiro (<code class="inline">.kiro/settings/mcp.json</code>) and Cursor. Other clients:</p>
+      <div class="docs-code">
+        <pre>
+<span class="c-cmt"># Claude Code</span>
+<span class="c-prompt">$ </span><span class="c-cmd">claude mcp add --transport http pabawi http://localhost:3000/mcp \</span>
+    --header "Authorization: Bearer &lt;MCP_AUTH_TOKEN&gt;"
+
+<span class="c-cmt"># Gemini CLI (~/.gemini/settings.json): use "httpUrl" instead of "url"</span>
+
+<span class="c-cmt"># OpenAI Codex CLI (~/.codex/config.toml)</span>
+[mcp_servers.pabawi]
+url = "http://localhost:3000/mcp"
+[mcp_servers.pabawi.headers]
+Authorization = "Bearer &lt;MCP_AUTH_TOKEN&gt;"</pre>
+      </div>
 
       <h3>Available Tools</h3>
       <table class="docs-table">
         <thead><tr><th>Tool</th><th>Description</th></tr></thead>
         <tbody>
           <tr><td>inventory_list</td><td>List nodes from all active integrations (optional <code class="inline">search</code> filter)</td></tr>
-          <tr><td>facts_get</td><td>Get system facts for a specific node</td></tr>
-          <tr><td>facts_bulk</td><td>Get specific facts across all nodes in one query</td></tr>
-          <tr><td>reports_query</td><td>Query Puppet run reports (filter by node, status, limit)</td></tr>
-          <tr><td>catalogs_get</td><td>Get compiled Puppet catalog for a node</td></tr>
-          <tr><td>hiera_lookup</td><td>Resolve a Hiera key for a node with fact-based hierarchy</td></tr>
-          <tr><td>executions_list</td><td>List execution history (filter by status, tool, limit)</td></tr>
+          <tr><td>facts_get</td><td>Get system facts for a node (<code class="inline">certname</code>)</td></tr>
+          <tr><td>facts_bulk</td><td>Get specific facts across all nodes in one query (<code class="inline">fact_names</code>)</td></tr>
+          <tr><td>reports_query</td><td>Query Puppet run reports (<code class="inline">certname</code>, <code class="inline">status</code>, <code class="inline">limit</code>)</td></tr>
+          <tr><td>catalogs_get</td><td>Get the compiled Puppet catalog for a node</td></tr>
+          <tr><td>hiera_lookup</td><td>Resolve a Hiera key (<code class="inline">key</code>, optional <code class="inline">node</code> and <code class="inline">environment</code>, default production)</td></tr>
+          <tr><td>executions_list</td><td>List execution history (filter by <code class="inline">status</code>, <code class="inline">tool</code>, <code class="inline">limit</code>)</td></tr>
           <tr><td>integrations_list</td><td>List integrations and their health status</td></tr>
-          <tr><td>journal_query</td><td>Search journal entries (filter by node, event type)</td></tr>
+          <tr><td>journal_query</td><td>Search journal entries (<code class="inline">nodeId</code>, <code class="inline">eventType</code>, <code class="inline">limit</code>)</td></tr>
+          <tr><td>monitoring_services_get</td><td>Live Checkmk service status for a node</td></tr>
+          <tr><td>monitoring_events_get</td><td>Checkmk state-change events for a node (<code class="inline">limit</code> 1-1000, default 200)</td></tr>
         </tbody>
       </table>
+      <p>All tools are read-only. Every tool checks RBAC permissions against the authenticated caller before provider access and before returning results.</p>
 
-      <p>All tools are read-only and gated by the RBAC permission system. A dedicated <code class="inline">mcp-service</code> user with an <code class="inline">MCP Service</code> role (all read permissions) is auto-provisioned at startup.</p>
+      <h3>Sessions and limits</h3>
+      <p>Initialize a session with <code class="inline">POST /mcp</code>, then send its <code class="inline">mcp-session-id</code> header on subsequent POST, GET and DELETE requests. Sessions belong to one user and authentication method. Each account may hold at most 10 sessions, the process 100, and a session lives at most 24 hours (429 when the account limit is hit, 503 at process capacity). Sessions revalidate their opening credential every second while idle, so recreate the session after the JWT expires or is revoked.</p>
+
+      <div class="docs-callout">
+        <p><strong>Reverse proxies:</strong> <code class="inline">GET /mcp</code> uses long-lived SSE connections. Disable response buffering for <code class="inline">/mcp</code>, raise idle/read timeouts to at least 300 s (nginx defaults to 60 s), allow large POST bodies, and pass the <code class="inline">mcp-session-id</code> header through unmodified.</p>
+      </div>
 
       <div class="docs-callout tip">
         <p><strong>Tip:</strong> Once connected, ask your AI assistant things like "List all nodes", "Show me failed Puppet reports", "What OS is web-01 running?", or "Look up the ntp::servers Hiera key in production".</p>
@@ -821,87 +1309,53 @@ sts:GetCallerIdentity</pre>
 
     <!-- ===== ENV VARS ===== -->
     <div class="docs-section" id="env-vars">
-      <h2>Environment Variables</h2>
-      <p>Complete reference for all configuration variables. See <code class="inline">backend/.env.example</code> in the repo for the annotated template.</p>
+      <h2>Example .env Files</h2>
+      <p>Every variable is documented in the Configuration and Integrations sections above; the full reference is the <a href="https://github.com/example42/pabawi/blob/main/docs/configuration.md" target="_blank" rel="noopener">upstream configuration guide</a>. Two starting points:</p>
 
+      <h3>Development</h3>
       <div class="docs-code">
         <pre>
-<span class="c-cmt"># ── Core ──────────────────────────────────────────</span>
+<span class="c-key">PORT</span>=<span class="c-val">3000</span>
+<span class="c-key">HOST</span>=<span class="c-val">localhost</span>
+<span class="c-key">LOG_LEVEL</span>=<span class="c-val">debug</span>
+<span class="c-key">BOLT_PROJECT_PATH</span>=<span class="c-val">./bolt-project</span>
+<span class="c-key">DATABASE_PATH</span>=<span class="c-val">./data/pabawi.db</span>
+<span class="c-key">BOLT_EXECUTION_TIMEOUT</span>=<span class="c-val">600000</span>
+<span class="c-key">COMMAND_WHITELIST_ALLOW_ALL</span>=<span class="c-val">true</span>
+<span class="c-key">CACHE_INVENTORY_TTL</span>=<span class="c-val">30000</span>
+<span class="c-key">CACHE_FACTS_TTL</span>=<span class="c-val">300000</span>
+<span class="c-key">CONCURRENT_EXECUTION_LIMIT</span>=<span class="c-val">2</span>
+<span class="c-key">ALLOW_DESTRUCTIVE_PROVISIONING</span>=<span class="c-val">true</span></pre>
+      </div>
+
+      <h3>Production (Bolt + PuppetDB + Puppetserver)</h3>
+      <div class="docs-code">
+        <pre>
 <span class="c-key">PORT</span>=<span class="c-val">3000</span>
 <span class="c-key">HOST</span>=<span class="c-val">0.0.0.0</span>
-<span class="c-key">LOG_LEVEL</span>=<span class="c-val">info</span>
-<span class="c-key">DATABASE_PATH</span>=<span class="c-val">./data/pabawi.db</span>
+<span class="c-key">LOG_LEVEL</span>=<span class="c-val">warn</span>
+<span class="c-key">JWT_SECRET</span>=<span class="c-val">&lt;32+ chars of random entropy&gt;</span>
+<span class="c-key">BOLT_PROJECT_PATH</span>=<span class="c-val">/opt/pabawi/bolt-project</span>
+<span class="c-key">DATABASE_PATH</span>=<span class="c-val">/opt/pabawi/data/pabawi.db</span>
+<span class="c-key">BOLT_EXECUTION_TIMEOUT</span>=<span class="c-val">300000</span>
+<span class="c-key">COMMAND_WHITELIST_ALLOW_ALL</span>=<span class="c-val">false</span>
+<span class="c-key">COMMAND_WHITELIST</span>=<span class="c-val">'["uptime","df -h","free -m","systemctl status"]'</span>
+<span class="c-key">COMMAND_WHITELIST_MATCH_MODE</span>=<span class="c-val">exact</span>
+<span class="c-key">CACHE_INVENTORY_TTL</span>=<span class="c-val">60000</span>
+<span class="c-key">CACHE_FACTS_TTL</span>=<span class="c-val">300000</span>
+<span class="c-key">CONCURRENT_EXECUTION_LIMIT</span>=<span class="c-val">10</span>
+<span class="c-key">MAX_QUEUE_SIZE</span>=<span class="c-val">100</span>
+<span class="c-key">ALLOW_DESTRUCTIVE_PROVISIONING</span>=<span class="c-val">false</span>
 
-<span class="c-cmt"># ── Authentication ────────────────────────────────</span>
-<span class="c-key">AUTH_ENABLED</span>=<span class="c-val">true</span>
-<span class="c-key">JWT_SECRET</span>=<span class="c-val">your-secret-here-min-32-chars</span>
-<span class="c-key">DEFAULT_ADMIN_USERNAME</span>=<span class="c-val">admin</span>
-<span class="c-key">DEFAULT_ADMIN_PASSWORD</span>=<span class="c-val">changeme</span>
+<span class="c-key">PUPPETDB_ENABLED</span>=<span class="c-val">true</span>
+<span class="c-key">PUPPETDB_SERVER_URL</span>=<span class="c-val">https://puppetdb.example.com:8081</span>
+<span class="c-key">PUPPETDB_SSL_CA</span>=<span class="c-val">/opt/pabawi/certs/ca.pem</span>
+<span class="c-key">PUPPETDB_SSL_CERT</span>=<span class="c-val">/opt/pabawi/certs/client.crt</span>
+<span class="c-key">PUPPETDB_SSL_KEY</span>=<span class="c-val">/opt/pabawi/certs/client.key</span>
 
-<span class="c-cmt"># ── Execution ─────────────────────────────────────</span>
-<span class="c-key">CONCURRENT_EXECUTION_LIMIT</span>=<span class="c-val">5</span>
-<span class="c-key">COMMAND_WHITELIST_ENABLED</span>=<span class="c-val">true</span>
-<span class="c-key">COMMAND_WHITELIST</span>=<span class="c-val">uptime,hostname,df -h,free -m</span>
-
-<span class="c-cmt"># ── Bolt ──────────────────────────────────────────</span>
-<span class="c-key">BOLT_ENABLED</span>=<span class="c-val">false</span>
-<span class="c-key">BOLT_PROJECT_PATH</span>=<span class="c-val">/path/to/bolt-project</span>
-
-<span class="c-cmt"># ── SSH ───────────────────────────────────────────</span>
-<span class="c-key">SSH_ENABLED</span>=<span class="c-val">true</span>
-<span class="c-key">SSH_DEFAULT_USER</span>=<span class="c-val">ubuntu</span>
-<span class="c-key">SSH_DEFAULT_KEY_PATH</span>=<span class="c-val">~/.ssh/id_rsa</span>
-<span class="c-key">SSH_INVENTORY</span>=<span class="c-val">[{"name":"web01","host":"192.168.1.10"}]</span>
-
-<span class="c-cmt"># ── PuppetDB ──────────────────────────────────────</span>
-<span class="c-key">PUPPETDB_ENABLED</span>=<span class="c-val">false</span>
-<span class="c-key">PUPPETDB_URL</span>=<span class="c-val">https://puppet.example.com:8081</span>
-<span class="c-key">PUPPETDB_SSL_CERT</span>=<span class="c-val">/etc/puppetlabs/puppet/ssl/certs/node.pem</span>
-<span class="c-key">PUPPETDB_SSL_KEY</span>=<span class="c-val">/etc/puppetlabs/puppet/ssl/private_keys/node.pem</span>
-<span class="c-key">PUPPETDB_SSL_CA</span>=<span class="c-val">/etc/puppetlabs/puppet/ssl/certs/ca.pem</span>
-
-<span class="c-cmt"># ── Puppetserver ──────────────────────────────────</span>
-<span class="c-key">PUPPETSERVER_ENABLED</span>=<span class="c-val">false</span>
-<span class="c-key">PUPPETSERVER_URL</span>=<span class="c-val">https://puppet.example.com:8140</span>
-
-<span class="c-cmt"># ── Hiera ─────────────────────────────────────────</span>
-<span class="c-key">HIERA_ENABLED</span>=<span class="c-val">false</span>
-<span class="c-key">HIERA_CONTROL_REPO_PATH</span>=<span class="c-val">/path/to/control-repo</span>
-
-<span class="c-cmt"># ── Ansible ───────────────────────────────────────</span>
-<span class="c-key">ANSIBLE_ENABLED</span>=<span class="c-val">false</span>
-<span class="c-key">ANSIBLE_PROJECT_PATH</span>=<span class="c-val">/path/to/ansible-project</span>
-<span class="c-key">ANSIBLE_INVENTORY_PATH</span>=<span class="c-val">/path/to/inventory</span>
-
-<span class="c-cmt"># ── Proxmox ───────────────────────────────────────</span>
-<span class="c-key">PROXMOX_ENABLED</span>=<span class="c-val">false</span>
-<span class="c-key">PROXMOX_HOST</span>=<span class="c-val">proxmox.example.com</span>
-<span class="c-key">PROXMOX_PORT</span>=<span class="c-val">8006</span>
-<span class="c-key">PROXMOX_TOKEN</span>=<span class="c-val">user@realm!tokenid=uuid</span>
-<span class="c-key">PROXMOX_SSL_VERIFY</span>=<span class="c-val">true</span>
-<span class="c-key">PROXMOX_TIMEOUT</span>=<span class="c-val">30000</span>
-
-<span class="c-cmt"># ── AWS ───────────────────────────────────────────</span>
-<span class="c-key">AWS_ENABLED</span>=<span class="c-val">false</span>
-<span class="c-key">AWS_ACCESS_KEY_ID</span>=<span class="c-val">AKIAIOSFODNN7EXAMPLE</span>
-<span class="c-key">AWS_SECRET_ACCESS_KEY</span>=<span class="c-val">wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY</span>
-<span class="c-key">AWS_DEFAULT_REGION</span>=<span class="c-val">us-east-1</span>
-<span class="c-key">AWS_REGIONS</span>=<span class="c-val">["us-east-1","eu-west-1"]</span>
-
-<span class="c-cmt"># ── Azure ─────────────────────────────────────────</span>
-<span class="c-key">AZURE_ENABLED</span>=<span class="c-val">false</span>
-<span class="c-key">AZURE_SUBSCRIPTION_ID</span>=<span class="c-val">12345678-abcd-efgh-ijkl-123456789012</span>
-<span class="c-key">AZURE_TENANT_ID</span>=<span class="c-val">12345678-abcd-efgh-ijkl-123456789012</span>
-<span class="c-key">AZURE_CLIENT_ID</span>=<span class="c-val">12345678-abcd-efgh-ijkl-123456789012</span>
-<span class="c-key">AZURE_CLIENT_SECRET</span>=<span class="c-val">your-client-secret</span>
-<span class="c-key">AZURE_RESOURCE_GROUPS</span>=<span class="c-val">my-rg-1,my-rg-2</span>
-
-<span class="c-cmt"># ── MCP Server ────────────────────────────────────</span>
-<span class="c-key">MCP_ENABLED</span>=<span class="c-val">false</span>
-<span class="c-key">MCP_AUTH_TOKEN</span>=<span class="c-val">your-mcp-token-here</span>
-
-<span class="c-cmt"># ── Safety ────────────────────────────────────────</span>
-<span class="c-key">ALLOW_DESTRUCTIVE_PROVISIONING</span>=<span class="c-val">false</span></pre>
+<span class="c-key">PUPPETSERVER_ENABLED</span>=<span class="c-val">true</span>
+<span class="c-key">PUPPETSERVER_SERVER_URL</span>=<span class="c-val">https://puppet.example.com:8140</span>
+<span class="c-key">PUPPETSERVER_TOKEN</span>=<span class="c-val">your-token-here</span></pre>
       </div>
     </div>
 
@@ -909,49 +1363,155 @@ sts:GetCallerIdentity</pre>
     <div class="docs-section" id="troubleshooting">
       <h2>Troubleshooting</h2>
 
-      <h3>Inventory is empty</h3>
-      <p>Check that at least one integration is enabled (<code class="inline">*_ENABLED=true</code>) and that the CLI tools are on the PATH. Enable <code class="inline">LOG_LEVEL=debug</code> and check server logs. In the UI, toggle Expert Mode to see integration health status.</p>
+      <h3>Quick diagnostics</h3>
+      <div class="docs-code">
+        <pre>
+<span class="c-prompt">$ </span><span class="c-cmd">curl http://localhost:3000/api/health</span>
+<span class="c-prompt">$ </span><span class="c-cmd">curl http://localhost:3000/api/integrations/status</span>   <span class="c-cmt"># needs a Bearer token</span>
+<span class="c-prompt">$ </span><span class="c-cmd">sudo journalctl -u pabawi -f</span>                          <span class="c-cmt"># systemd</span>
+<span class="c-prompt">$ </span><span class="c-cmd">docker logs pabawi -f</span>                                 <span class="c-cmt"># Docker</span></pre>
+      </div>
+      <p>Enable <strong>Expert Mode</strong> in the UI for raw API responses and detailed errors, and <code class="inline">LOG_LEVEL=debug</code> for server logs.</p>
 
-      <h3>Command execution fails</h3>
+      <h3>Bolt</h3>
+      <table class="docs-table">
+        <thead><tr><th>Problem</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>"Bolt configuration files not found"</td><td>Verify <code class="inline">BOLT_PROJECT_PATH</code> contains <code class="inline">bolt-project.yaml</code> and <code class="inline">inventory.yaml</code> and is readable</td></tr>
+          <tr><td>"Cannot parse Bolt output"</td><td>Set <code class="inline">color: false</code> in <code class="inline">bolt-project.yaml</code></td></tr>
+          <tr><td>"Execution exceeded timeout"</td><td>Increase <code class="inline">BOLT_EXECUTION_TIMEOUT</code> (ms, default 300000)</td></tr>
+          <tr><td>"Task does not exist"</td><td>Run <code class="inline">bolt task show --format json</code>; install with <code class="inline">bolt module install</code> from the project</td></tr>
+          <tr><td>Whitelist blocks a command</td><td>Add the exact command (or prefix) to <code class="inline">COMMAND_WHITELIST</code></td></tr>
+        </tbody>
+      </table>
+
+      <h3>PuppetDB and Puppetserver</h3>
+      <table class="docs-table">
+        <thead><tr><th>Problem</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>No nodes from PuppetDB / Puppetserver</td><td>Check <code class="inline">*_ENABLED</code> and <code class="inline">*_SERVER_URL</code>; look at <code class="inline">/api/integrations/status</code> for errors</td></tr>
+          <tr><td>SSL errors / handshake failed</td><td>Verify <code class="inline">*_SSL_CA</code>, <code class="inline">_CERT</code>, <code class="inline">_KEY</code> paths and permissions, and that the cert is signed by the correct CA. Dev only: <code class="inline">*_SSL_REJECT_UNAUTHORIZED=false</code></td></tr>
+          <tr><td>403 on Puppetserver certificate API</td><td>Token lacks <code class="inline">certificate_status</code>, or the cert lacks the <code class="inline">cli_auth</code> extension</td></tr>
+          <tr><td>Reports not appearing</td><td>PuppetDB must receive reports (<code class="inline">store_configs = true</code>); the node needs a recent run</td></tr>
+          <tr><td>"Node not found" on Puppetserver</td><td>Only nodes with signed certs are listed: <code class="inline">puppetserver ca sign --certname &lt;name&gt;</code></td></tr>
+        </tbody>
+      </table>
+
+      <h3>Hiera, Ansible, SSH</h3>
+      <table class="docs-table">
+        <thead><tr><th>Problem</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>Hiera lookup returns nothing / "No hiera.yaml found"</td><td>Verify <code class="inline">HIERA_CONTROL_REPO_PATH</code> and <code class="inline">HIERA_CONFIG_PATH</code></td></tr>
+          <tr><td>Hiera "missing facts"</td><td>Enable PuppetDB with <code class="inline">HIERA_FACT_SOURCE_PREFER_PUPPETDB=true</code>, or provide <code class="inline">HIERA_FACT_SOURCE_LOCAL_PATH</code></td></tr>
+          <tr><td>Hiera analysis times out</td><td>Add <code class="inline">HIERA_CODE_ANALYSIS_EXCLUSION_PATTERNS</code> (e.g. <code class="inline">["vendor/","spec/"]</code>)</td></tr>
+          <tr><td>"Ansible not found" / no inventory</td><td>Install Ansible; check <code class="inline">ANSIBLE_PROJECT_PATH</code> and <code class="inline">ANSIBLE_INVENTORY_PATH</code>; run <code class="inline">ansible-inventory --list</code></td></tr>
+          <tr><td>No SSH nodes in inventory</td><td>Check <code class="inline">SSH_CONFIG_PATH</code> exists and contains valid <code class="inline">Host</code> entries</td></tr>
+          <tr><td>SSH "Host key verification failed"</td><td>Check the destination/port entry in the managed fingerprint file and investigate changed keys through a trusted channel before enrolling</td></tr>
+          <tr><td>SSH "Permission denied"</td><td>Check <code class="inline">IdentityFile</code> path and mode (<code class="inline">chmod 600</code>) and <code class="inline">authorized_keys</code> on the target</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Proxmox, AWS, Azure</h3>
+      <table class="docs-table">
+        <thead><tr><th>Problem</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>Proxmox 401 / 403</td><td>Check token format <code class="inline">user@realm!tokenid=uuid</code>; ensure the token user has VM.Allocate, VM.Config.*, VM.PowerMgmt</td></tr>
+          <tr><td>Proxmox SSL error</td><td>Set <code class="inline">PROXMOX_SSL_REJECT_UNAUTHORIZED=false</code> for self-signed certs, or provide <code class="inline">PROXMOX_SSL_CA</code></td></tr>
+          <tr><td>AWS "Failed to validate credentials" / AccessDenied</td><td>Verify keys or the attached instance profile; check the IAM policy</td></tr>
+          <tr><td>No AWS instances</td><td>Add the region to <code class="inline">AWS_REGIONS</code></td></tr>
+          <tr><td>Azure "authentication failed"</td><td>Check <code class="inline">AZURE_TENANT_ID</code>, <code class="inline">_CLIENT_ID</code>, <code class="inline">_CLIENT_SECRET</code>, the managed identity assignment, or run <code class="inline">az login</code></td></tr>
+          <tr><td>Azure "AZURE_SUBSCRIPTION_ID is required"</td><td>Mandatory when <code class="inline">AZURE_ENABLED=true</code></td></tr>
+          <tr><td>Azure "AuthorizationFailed"</td><td>Assign Virtual Machine Contributor or the custom role</td></tr>
+          <tr><td>Destroy/Terminate/Deallocate blocked (403 <code class="inline">DESTRUCTIVE_ACTION_DISABLED</code>)</td><td>Deliberate safety guard: set <code class="inline">ALLOW_DESTRUCTIVE_PROVISIONING=true</code></td></tr>
+        </tbody>
+      </table>
+
+      <h3>MCP</h3>
       <ul>
-        <li>Verify the command is in the whitelist (or disable whitelist temporarily for testing)</li>
-        <li>Check that the Pabawi server has network access to target nodes</li>
-        <li>For SSH: verify key-based auth works from the Pabawi server manually</li>
-        <li>For Bolt: run the command manually with <code class="inline">bolt command run "..." --targets ...</code></li>
+        <li>Verify <code class="inline">MCP_ENABLED=true</code> and that the backend was restarted; logs should show "MCP server initialized, /mcp endpoint registered"</li>
+        <li>401: the <code class="inline">Authorization: Bearer</code> header must match <code class="inline">MCP_AUTH_TOKEN</code> exactly</li>
+        <li>Permission errors: add the missing permission to the <code class="inline">MCP Service</code> role. A default new-user role such as Viewer can independently grant a permission removed from it</li>
+        <li>Sessions dropping behind a proxy: see the reverse proxy note in the MCP section</li>
       </ul>
 
-      <h3>PuppetDB SSL errors</h3>
-      <p>Ensure the certificate paths are correct and that the Pabawi server's certificate is signed by the same CA as PuppetDB. The pabawi process user must have read access to the key files.</p>
+      <h3>Database</h3>
+      <table class="docs-table">
+        <thead><tr><th>Problem</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>"Database locked"</td><td>SQLite allows one writer process. Kill duplicate instances (in Kubernetes keep <code class="inline">replicas: 1</code>) or switch to PostgreSQL</td></tr>
+          <tr><td>"Migration failed"</td><td>Preserve the failed database and logs, stop writers, restore a verified backup to a separate location before retrying. Never clear migration history to bypass a failure</td></tr>
+          <tr><td>Database file not found on startup</td><td>Ensure the <code class="inline">DATABASE_PATH</code> directory exists and is writable; in Docker check the volume mount</td></tr>
+          <tr><td>"DATABASE_URL is required when DB_TYPE is 'postgres'"</td><td>Set <code class="inline">DATABASE_URL</code> or set <code class="inline">DB_TYPE=sqlite</code></td></tr>
+        </tbody>
+      </table>
 
-      <h3>Docker permission errors</h3>
-      <p>Use <code class="inline">--user "$(id -u):1001"</code> to run the container as your user (group 1001 is the node user inside the container). Ensure mounted volumes are owned by that UID.</p>
+      <h3>Node, streaming, performance and auth</h3>
+      <table class="docs-table">
+        <thead><tr><th>Problem</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td><code class="inline">EADDRINUSE :::3000</code></td><td><code class="inline">lsof -i :3000</code> and kill the process, or change <code class="inline">PORT</code></td></tr>
+          <tr><td><code class="inline">EACCES</code> in Docker</td><td><code class="inline">chown -R 1001:1001 ./data</code></td></tr>
+          <tr><td><code class="inline">Cannot find module 'express'</code></td><td>Run <code class="inline">npm run install:all</code> from the repo root (rebuilds native modules; the repo uses <code class="inline">ignore-scripts=true</code>)</td></tr>
+          <tr><td>Streaming output not appearing or cut off</td><td>Disable proxy buffering (nginx: <code class="inline">proxy_buffering off</code>) and raise <code class="inline">proxy_read_timeout</code> to 300s</td></tr>
+          <tr><td>Commands queue and don't run</td><td><code class="inline">CONCURRENT_EXECUTION_LIMIT</code> reached: increase it or wait</td></tr>
+          <tr><td>Inventory / facts load slowly</td><td>Increase <code class="inline">CACHE_INVENTORY_TTL</code> / <code class="inline">CACHE_FACTS_TTL</code>, or reduce the number of enabled integrations</td></tr>
+          <tr><td>Login returns 401</td><td>Check credentials and account status. Initial setup cannot reset an existing administrator: use <a href="#account-recovery">account recovery</a></td></tr>
+          <tr><td>403 on an API endpoint</td><td>The user's role lacks the required permission</td></tr>
+          <tr><td>"JWT malformed"</td><td>Token expired or tampered: log out and in again</td></tr>
+        </tbody>
+      </table>
 
-      <h3>Azure authentication fails</h3>
-      <ul>
-        <li>Verify <code class="inline">AZURE_SUBSCRIPTION_ID</code> is set (required when <code class="inline">AZURE_ENABLED=true</code>)</li>
-        <li>For Service Principal: check <code class="inline">AZURE_TENANT_ID</code>, <code class="inline">AZURE_CLIENT_ID</code>, <code class="inline">AZURE_CLIENT_SECRET</code></li>
-        <li>For Managed Identity: verify the identity is assigned to the VM/App Service</li>
-        <li>For CLI auth: run <code class="inline">az login</code> before starting Pabawi</li>
-        <li>Check that the identity has <strong>Virtual Machine Contributor</strong> role on the subscription or resource groups</li>
-      </ul>
-
-      <h3>MCP endpoint not responding</h3>
-      <ul>
-        <li>Verify <code class="inline">MCP_ENABLED=true</code> is set and the backend was restarted</li>
-        <li>Check logs for "MCP server initialized" message</li>
-        <li>If getting 401: verify the <code class="inline">Authorization: Bearer &lt;token&gt;</code> header matches <code class="inline">MCP_AUTH_TOKEN</code> exactly</li>
-        <li>If tools return permission errors: add the missing permission to the <code class="inline">MCP Service</code> role via Role Management</li>
-      </ul>
-
-      <h3>Destroy/Terminate actions blocked (403)</h3>
-      <p>Destructive provisioning actions return <code class="inline">403 DESTRUCTIVE_ACTION_DISABLED</code> by default. Set <code class="inline">ALLOW_DESTRUCTIVE_PROVISIONING=true</code> in <code class="inline">.env</code> to enable them. This is a deliberate safety guard.</p>
-
-      <h3>Database locked</h3>
-      <p>Pabawi uses SQLite — only one process may write at a time. Kill duplicate instances. In Kubernetes, ensure <code class="inline">replicas: 1</code>.</p>
+      <h3>FAQ</h3>
+      <p><strong>Does Pabawi require Bolt?</strong> No. Bolt is one of several execution plugins alongside SSH and Ansible. With all of them disabled, execution features are unavailable but inventory from information-source integrations still works.</p>
+      <p><strong>Can I run multiple Bolt projects?</strong> One project per instance. Run multiple Pabawi instances on different ports with different <code class="inline">BOLT_PROJECT_PATH</code> values.</p>
+      <p><strong>Why is an execution stuck in "running"?</strong> At startup, undispatched batch children are cancelled and uncertain dispatched work is marked interrupted without replay. Check persisted history and provider state before resubmitting.</p>
+      <p><strong>How do I enable auth?</strong> Authentication is mandatory and has no environment switch; configure a strong <code class="inline">JWT_SECRET</code>.</p>
 
       <div class="docs-callout">
-        <p><strong>Still stuck?</strong> Open a <a href="https://github.com/example42/pabawi/issues" target="_blank" rel="noopener">GitHub issue</a> with your Pabawi version, sanitized config, reproduction steps, and the error from <code class="inline">LOG_LEVEL=debug</code> output.</p>
+        <p><strong>Still stuck?</strong> Enable Expert Mode and open a <a href="https://github.com/example42/pabawi/issues" target="_blank" rel="noopener">GitHub issue</a> with your Pabawi version, sanitized config, reproduction steps, and the error from <code class="inline">LOG_LEVEL=debug</code> output.</p>
       </div>
+    </div>
+
+    <div class="docs-section" id="crash-dumps">
+      <h2>Crash Dumps</h2>
+      <p>On any unhandled exception or unhandled promise rejection, the backend writes a JSON crash dump and a Node diagnostic report to <code class="inline">$PABAWI_CRASH_DUMP_DIR</code> (default <code class="inline">&lt;cwd&gt;/crash-dumps/</code>) before exiting. The dump tells you why the next restart happened.</p>
+      <table class="docs-table">
+        <thead><tr><th>Runtime</th><th>Default path</th><th>How to persist</th></tr></thead>
+        <tbody>
+          <tr><td>Official Docker image</td><td>/app/crash-dumps/</td><td>Mount a volume at that path</td></tr>
+          <tr><td>npm run dev:backend</td><td>&lt;repo&gt;/backend/crash-dumps/</td><td>No action needed</td></tr>
+          <tr><td>systemd unit</td><td>&lt;WorkingDirectory&gt;/crash-dumps/</td><td>Set <code class="inline">PABAWI_CRASH_DUMP_DIR</code> or make <code class="inline">WorkingDirectory</code> writable</td></tr>
+        </tbody>
+      </table>
+      <p>Each crash writes <code class="inline">crash-&lt;ISO8601&gt;-&lt;pid&gt;.json</code> (error, in-flight and recent requests, memory, event-loop delay) and <code class="inline">report-&lt;ISO8601&gt;-&lt;pid&gt;.json</code> (Node's diagnostic report). Treat the report as sensitive: its environment section can include secrets.</p>
+      <div class="docs-code">
+        <pre>
+<span class="c-prompt">$ </span><span class="c-cmd">jq '.error, .inflightRequests' crash-dumps/&lt;file&gt;</span>
+<span class="c-prompt">$ </span><span class="c-cmd">jq '.eventLoopDelayMs' crash-dumps/&lt;file&gt;</span>   <span class="c-cmt"># p99 &gt; 500ms before a crash points at blocking work</span></pre>
+      </div>
+    </div>
+
+    <div class="docs-section" id="account-recovery">
+      <h2>Account Recovery</h2>
+      <p>Reset a local user's password from the shell of the host that owns the database, with the same environment as the server (<code class="inline">JWT_SECRET</code>, <code class="inline">DATABASE_PATH</code> or <code class="inline">DATABASE_URL</code>):</p>
+      <div class="docs-code">
+        <pre>
+<span class="c-cmt"># source checkout</span>
+<span class="c-prompt">$ </span><span class="c-cmd">npm run reset-password --workspace=backend -- --username admin</span>
+
+<span class="c-cmt"># built install or Docker image</span>
+<span class="c-prompt">$ </span><span class="c-cmd">docker exec -it pabawi node dist/cli/reset-password.js --username admin</span></pre>
+      </div>
+      <table class="docs-table">
+        <thead><tr><th>Flag</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td>--username &lt;name&gt;</td><td>Account to reset (default <code class="inline">admin</code>)</td></tr>
+          <tr><td>--generate</td><td>Generate a random password and print it once</td></tr>
+          <tr><td>--password-stdin</td><td>Read the password from stdin instead of the hidden prompt</td></tr>
+          <tr><td>--activate</td><td>Also reactivate a disabled account</td></tr>
+        </tbody>
+      </table>
+      <p>The password is never accepted as an argument. The command applies the normal password policy, clears lockouts, revokes every issued token for the account, and writes a <code class="inline">cli_password_reset</code> audit entry.</p>
     </div>
 
   </main>

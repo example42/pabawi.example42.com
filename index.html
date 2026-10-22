@@ -47,14 +47,14 @@
       <div>
         <div class="hero-badge fade-up">
           <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><circle cx="6" cy="6" r="6"/></svg>
-          v1.2 · Apache 2.0 · Open Source
+          v1.6 · Apache 2.0 · Open Source
         </div>
         <h1 class="hero-title fade-up delay-1">
           Classic Infra<br/>
           <span class="gradient-text">Command &amp; Control</span>
         </h1>
         <p class="hero-desc fade-up delay-2">
-          Pabawi is a unified web interface for infrastructure management, inventory discovery, remote execution, and VM provisioning — bringing Puppet, Bolt, Ansible, PuppetDB, Hiera, SSH, Proxmox, AWS, and Azure together in one polished dashboard.
+          Pabawi is a unified web interface for infrastructure management, inventory discovery, remote execution, and VM provisioning — bringing Puppet, Bolt, Ansible, PuppetDB, Hiera, SSH, Checkmk, Proxmox, AWS, and Azure together in one polished dashboard.
         </p>
         <div class="hero-actions fade-up delay-3">
           <a href="docs.html#quickstart" class="btn btn-primary">
@@ -216,6 +216,55 @@
         <div class="feature-icon" style="background:rgba(129,140,248,.12)">🤖</div>
         <h3>MCP Server (AI Integration)</h3>
         <p>Built-in Model Context Protocol server exposes your infrastructure data to LLM clients. Query inventory, facts, reports, catalogs, and Hiera data from AI assistants — read-only, RBAC-gated, and secure by default.</p>
+      </div>
+
+      <div class="feature-card" style="border-color:rgba(167,139,250,.25);position:relative">
+        <div style="position:absolute;top:.9rem;right:.9rem;background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.3);color:#a78bfa;font-size:.68rem;font-weight:700;padding:.15rem .5rem;border-radius:100px;text-transform:uppercase;letter-spacing:.05em">v1.4</div>
+        <div class="feature-icon" style="background:rgba(167,139,250,.12)">📈</div>
+        <h3>Checkmk Monitoring</h3>
+        <p>Live host inventory, service status and state-change events from Checkmk. A dedicated Monitor page lists unhandled problems by severity, with a Monitor tab on every node and events in the node journal.</p>
+      </div>
+
+      <div class="feature-card" style="border-color:rgba(56,189,248,.25);position:relative">
+        <div style="position:absolute;top:.9rem;right:.9rem;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.3);color:#38bdf8;font-size:.68rem;font-weight:700;padding:.15rem .5rem;border-radius:100px;text-transform:uppercase;letter-spacing:.05em">v1.3</div>
+        <div class="feature-icon" style="background:rgba(56,189,248,.12)">🐘</div>
+        <h3>PostgreSQL Backend</h3>
+        <p>Run on PostgreSQL instead of SQLite with one setting. Same schema and code path for both backends, migrations run automatically, and a ready-made compose profile gets you started.</p>
+      </div>
+
+      <div class="feature-card" style="border-color:rgba(52,211,153,.25);position:relative">
+        <div style="position:absolute;top:.9rem;right:.9rem;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);color:#34d399;font-size:.68rem;font-weight:700;padding:.15rem .5rem;border-radius:100px;text-transform:uppercase;letter-spacing:.05em">v1.3</div>
+        <div class="feature-icon" style="background:rgba(52,211,153,.12)">🔎</div>
+        <h3>On-Demand Facts per Source</h3>
+        <p>Each information source gets its own facts card, loaded only when you ask. Compare sources side by side or in a merged view where identical values collapse into one row.</p>
+      </div>
+
+      <div class="feature-card" style="border-color:rgba(251,191,36,.25);position:relative">
+        <div style="position:absolute;top:.9rem;right:.9rem;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.3);color:#fbbf24;font-size:.68rem;font-weight:700;padding:.15rem .5rem;border-radius:100px;text-transform:uppercase;letter-spacing:.05em">v1.4</div>
+        <div class="feature-icon" style="background:rgba(251,191,36,.12)">📜</div>
+        <h3>Ansible Playbook Browser</h3>
+        <p>Browse playbooks in a directory tree, inspect plays, hosts and roles, and fill in auto-detected variables with type-aware inputs before running.</p>
+      </div>
+
+      <div class="feature-card" style="border-color:rgba(96,165,250,.25);position:relative">
+        <div style="position:absolute;top:.9rem;right:.9rem;background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.3);color:#60a5fa;font-size:.68rem;font-weight:700;padding:.15rem .5rem;border-radius:100px;text-transform:uppercase;letter-spacing:.05em">v1.3</div>
+        <div class="feature-icon" style="background:rgba(96,165,250,.12)">⎈</div>
+        <h3>Helm Chart &amp; Crash Forensics</h3>
+        <p>Official Helm chart for Kubernetes, a health endpoint that checks the database, and crash dumps that capture memory, event-loop lag and in-flight requests.</p>
+      </div>
+
+      <div class="feature-card" style="border-color:rgba(244,114,182,.25);position:relative">
+        <div style="position:absolute;top:.9rem;right:.9rem;background:rgba(244,114,182,.12);border:1px solid rgba(244,114,182,.3);color:#f472b6;font-size:.68rem;font-weight:700;padding:.15rem .5rem;border-radius:100px;text-transform:uppercase;letter-spacing:.05em">v1.5</div>
+        <div class="feature-icon" style="background:rgba(244,114,182,.12)">🛡️</div>
+        <h3>Permission-Aware UI &amp; Hardened Auth</h3>
+        <p>The interface adapts to each user's effective permissions, inventory and facts are scoped to readable sources, and unattended clients can use a scoped lifecycle token.</p>
+      </div>
+
+      <div class="feature-card" style="border-color:rgba(34,211,238,.25);position:relative">
+        <div style="position:absolute;top:.9rem;right:.9rem;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);color:#22d3ee;font-size:.68rem;font-weight:700;padding:.15rem .5rem;border-radius:100px;text-transform:uppercase;letter-spacing:.05em">v1.6</div>
+        <div class="feature-icon" style="background:rgba(34,211,238,.12)">📦</div>
+        <h3>Core &amp; Batteries Images</h3>
+        <p>A minimal core image by default, plus a batteries image bundling Bolt, Ansible, Puppet/OpenVox and OpenSSH. Both are built for amd64 and arm64. A reset-password CLI handles account recovery.</p>
       </div>
 
       <div class="feature-card" style="border-color:rgba(52,211,153,.25);position:relative">
@@ -478,21 +527,45 @@
   <div class="container">
     <div class="section-eyebrow">Roadmap</div>
     <h2 class="section-heading">What's been shipped &amp; what's next</h2>
-    <p class="section-sub">Pabawi is actively developed. v1.0 is the current stable release — here's the full picture of what's shipped and what's coming.</p>
+    <p class="section-sub">Pabawi is actively developed. v1.6 is the current stable release. Here's the full picture of what's shipped and what's coming.</p>
 
     <!-- v1.2 released banner -->
     <div style="margin:2.5rem 0 2rem;background:linear-gradient(135deg,rgba(52,211,153,.10) 0%,rgba(34,211,238,.06) 100%);border:1px solid rgba(52,211,153,.3);border-radius:var(--radius-lg);padding:1.75rem 2rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap">
       <div>
         <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem">
           <span style="background:rgba(52,211,153,.15);border:1px solid rgba(52,211,153,.4);color:var(--green);font-size:.75rem;font-weight:700;padding:.2rem .7rem;border-radius:100px;text-transform:uppercase;letter-spacing:.06em">Released</span>
-          <span style="color:var(--text);font-weight:800;font-size:1.15rem">v1.2.0 — Now Available</span>
+          <span style="color:var(--text);font-weight:800;font-size:1.15rem">v1.6.0 — Now Available</span>
         </div>
-        <p style="margin:0;font-size:.93rem;max-width:580px">Built-in MCP server for AI-powered infrastructure queries, Azure VM provisioning, plus all previous v1.0 and v1.1 features including the Integration Status Dashboard, Setup Wizards, and AWS/Proxmox management.</p>
+        <p style="margin:0;font-size:.93rem;max-width:580px">Checkmk monitoring, PostgreSQL support, a Helm chart, permission-aware UI and core/batteries container images, on top of the MCP server, Azure VM provisioning and everything shipped in v1.0 to v1.2.</p>
       </div>
       <a href="https://github.com/example42/pabawi/blob/main/CHANGELOG.md" target="_blank" rel="noopener" class="btn btn-outline" style="flex-shrink:0;white-space:nowrap">View Changelog ↗</a>
     </div>
 
     <div class="roadmap-grid">
+
+      <div class="roadmap-card">
+        <span class="roadmap-status status-done">✓ Released v1.6</span>
+        <h3>Core &amp; Batteries Images</h3>
+        <p>Minimal core container image by default and a batteries image with Bolt, Ansible, Puppet/OpenVox and OpenSSH, plus a reset-password CLI for account recovery.</p>
+      </div>
+
+      <div class="roadmap-card">
+        <span class="roadmap-status status-done">✓ Released v1.5</span>
+        <h3>Security &amp; Execution Hardening</h3>
+        <p>Per-route authorization, permission-aware frontend, source-scoped inventory and facts, a scoped lifecycle machine credential and safer recovery of interrupted executions.</p>
+      </div>
+
+      <div class="roadmap-card">
+        <span class="roadmap-status status-done">✓ Released v1.4</span>
+        <h3>Checkmk &amp; Ansible Playbook Browser</h3>
+        <p>Live Checkmk monitoring with a Monitor page and journal events, and a playbook browser with auto-detected parameters.</p>
+      </div>
+
+      <div class="roadmap-card">
+        <span class="roadmap-status status-done">✓ Released v1.3</span>
+        <h3>PostgreSQL, Helm &amp; On-Demand Facts</h3>
+        <p>PostgreSQL backend, Helm chart for Kubernetes, crash forensics, per-source on-demand facts and a security hardening pass (v1.3.1 added the Helm chart).</p>
+      </div>
 
       <div class="roadmap-card">
         <span class="roadmap-status status-done">✓ Released v1.2</span>
@@ -532,8 +605,8 @@
 
       <div class="roadmap-card">
         <span class="roadmap-status status-planned">◎ Planned</span>
-        <h3>Icinga / CheckMK</h3>
-        <p>Monitoring context alongside configuration management — see node health inline with infra data.</p>
+        <h3>Icinga</h3>
+        <p>Monitoring context from Icinga alongside configuration management, following the Checkmk integration.</p>
       </div>
 
       <div class="roadmap-card">
