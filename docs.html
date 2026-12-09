@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Docs — Pabawi</title>
+  <title>Docs | Pabawi</title>
   <meta name="description" content="Pabawi documentation: quick start, configuration, integrations, API reference, and deployment guides." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="icon" href="logo.png" type="image/png" />
 </head>
@@ -17,7 +17,7 @@
 <nav class="nav">
   <div class="nav-inner">
     <a href="index.html" class="nav-logo">
-      <img src="logo.png" width="28" height="28" alt="Pabawi logo" style="border-radius:4px;" />
+      <img src="logo.png" width="28" height="28" alt="Pabawi logo" />
       Pabawi
     </a>
     <ul class="nav-links">
@@ -28,8 +28,8 @@
       <li><a href="https://github.com/example42/pabawi" target="_blank" rel="noopener">GitHub ↗</a></li>
       <li><a href="https://github.com/example42/pabawi/releases" target="_blank" rel="noopener" class="nav-cta">Get Started</a></li>
     </ul>
-    <button class="nav-hamburger" aria-label="Menu">
-      <svg width="22" height="22" fill="none" viewBox="0 0 22 22"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <button class="nav-hamburger" aria-label="Menu" aria-expanded="false">
+      <svg width="22" height="22" fill="none" viewBox="0 0 22 22"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
     </button>
   </div>
 </nav>
@@ -41,7 +41,7 @@
   <aside class="docs-sidebar">
     <h4>Getting Started</h4>
     <ul>
-      <li><a href="#quickstart" class="active">Quick Start</a></li>
+      <li><a href="#quickstart" class="active">Quick start</a></li>
       <li><a href="#prerequisites">Prerequisites</a></li>
       <li><a href="#manual-setup">Manual Setup</a></li>
       <li><a href="#initial-setup">Initial Setup</a></li>
@@ -93,7 +93,7 @@
 
     <h4>Reference</h4>
     <ul>
-      <li><a href="#api">API Reference</a></li>
+      <li><a href="#api">API reference</a></li>
       <li><a href="#mcp">MCP Server</a></li>
       <li><a href="#env-vars">Example .env Files</a></li>
       <li><a href="#troubleshooting">Troubleshooting</a></li>
@@ -110,11 +110,11 @@
 
     <!-- ===== QUICK START ===== -->
     <div class="docs-section" id="quickstart">
-      <h2>Quick Start</h2>
+      <h2>Quick start</h2>
       <p>The fastest way to get Pabawi running is with the interactive setup script. It handles prerequisite checks, config file generation, dependency installation, and first launch.</p>
 
       <div class="docs-code">
-        <div class="code-header" style="display:flex;justify-content:space-between;padding:.5rem 1rem;background:rgba(31,41,55,.6);border-bottom:1px solid var(--border);">
+        <div class="code-header">
           <span class="code-lang">bash</span>
           <button class="copy-btn">Copy</button>
         </div>
@@ -158,7 +158,7 @@
       <p>If you prefer to configure things by hand:</p>
 
       <div class="docs-code">
-        <div class="code-header" style="display:flex;justify-content:space-between;padding:.5rem 1rem;background:rgba(31,41,55,.6);border-bottom:1px solid var(--border);">
+        <div class="code-header">
           <span class="code-lang">bash</span><button class="copy-btn">Copy</button>
         </div>
         <pre>
@@ -207,7 +207,7 @@
       </table>
 
       <div class="docs-code">
-        <div class="code-header" style="display:flex;justify-content:space-between;padding:.5rem 1rem;background:rgba(31,41,55,.6);border-bottom:1px solid var(--border);">
+        <div class="code-header">
           <span class="code-lang">bash</span><button class="copy-btn">Copy</button>
         </div>
         <pre>
@@ -247,7 +247,7 @@
 
       <h3>Docker Compose</h3>
       <div class="docs-code">
-        <div class="code-header" style="display:flex;justify-content:space-between;padding:.5rem 1rem;background:rgba(31,41,55,.6);border-bottom:1px solid var(--border);">
+        <div class="code-header">
           <span class="code-lang">yaml</span><button class="copy-btn">Copy</button>
         </div>
         <pre>
@@ -322,7 +322,7 @@
       <h3>Helm</h3>
       <p>For a fresh installation, put an independently generated bootstrap token in a restricted values file (mode 0600):</p>
       <div class="docs-code">
-        <div class="code-header" style="display:flex;justify-content:space-between;padding:.5rem 1rem;background:rgba(31,41,55,.6);border-bottom:1px solid var(--border);">
+        <div class="code-header">
           <span class="code-lang">bash</span><button class="copy-btn">Copy</button>
         </div>
         <pre>
@@ -1166,7 +1166,7 @@ sts:GetCallerIdentity</pre>
 
     <!-- ===== API ===== -->
     <div class="docs-section" id="api">
-      <h2>API Reference</h2>
+      <h2>API reference</h2>
       <p>Base URL: <code class="inline">http://&lt;host&gt;:&lt;port&gt;</code> (default <code class="inline">http://localhost:3000</code>). Most endpoints return JSON; streaming endpoints return SSE. Infrastructure endpoints require <code class="inline">Authorization: Bearer &lt;token&gt;</code> and the relevant RBAC permissions. A full <a href="https://github.com/example42/pabawi/blob/main/docs/openapi.yaml" target="_blank" rel="noopener">OpenAPI contract</a> covers the REST subset.</p>
 
       <p>Public endpoints: <code class="inline">GET /api/health</code>, <code class="inline">GET /api/setup/status</code>, <code class="inline">GET /api/auth/providers</code>, and the login, registration and refresh exchanges. Initial setup requires the <code class="inline">X-Pabawi-Bootstrap-Token</code> header.</p>
@@ -1245,7 +1245,7 @@ sts:GetCallerIdentity</pre>
 
       <h3>Client Configuration</h3>
       <div class="docs-code">
-        <div class="code-header" style="display:flex;justify-content:space-between;padding:.5rem 1rem;background:rgba(31,41,55,.6);border-bottom:1px solid var(--border);">
+        <div class="code-header">
           <span class="code-lang">json</span><button class="copy-btn">Copy</button>
         </div>
         <pre>
@@ -1520,8 +1520,8 @@ Authorization = "Bearer &lt;MCP_AUTH_TOKEN&gt;"</pre>
 <!-- FOOTER -->
 <footer class="footer">
   <div class="container">
-    <div class="footer-bottom" style="border-top:none;padding-top:0">
-      <p>© 2025–2026 <a href="https://example42.com" target="_blank" rel="noopener">example42</a> · Apache 2.0 License</p>
+    <div class="footer-bottom footer-bottom-flat">
+      <p>© 2025-2026 <a href="https://example42.com" target="_blank" rel="noopener">example42</a> · Apache 2.0 License</p>
       <div class="footer-links">
         <a href="index.html">Home</a>
         <a href="about.html">About</a>
